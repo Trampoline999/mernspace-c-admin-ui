@@ -122,6 +122,25 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     });
   };
 
+  // Opens the drawer, fills it with valid values, picks the Admin role, and
+  // submits — the shared arrange-and-act step for the mutation flow tests.
+  const openFillAndSubmit = async () => {
+    fireEvent.click(screen.getByRole("button", { name: /create users/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("user-form")).toBeInTheDocument();
+    });
+
+    fillUserForm();
+
+    const roleTrigger = screen.getByRole("combobox", { name: /select role/i });
+    fireEvent.keyDown(roleTrigger, { key: "ArrowDown" });
+    const roleOption = await screen.findByRole("option", { name: /admin/i });
+    fireEvent.click(roleOption);
+
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+  };
+
   it("opens the create user drawer when '+ Create users' is clicked", async () => {
     renderComponent();
 
@@ -141,22 +160,7 @@ describe("Users Page with Filters, Table, and Drawer", () => {
 
   it("submits the form, calls createUser, closes the drawer, and refetches users on success", async () => {
     renderComponent();
-
-    fireEvent.click(screen.getByRole("button", { name: /create users/i }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("user-form")).toBeInTheDocument();
-    });
-
-    fillUserForm();
-
-    // Open the Radix role select and pick a role
-    const roleTrigger = screen.getByRole("combobox", { name: /select role/i });
-    fireEvent.keyDown(roleTrigger, { key: "ArrowDown" });
-    const roleOption = await screen.findByRole("option", { name: /admin/i });
-    fireEvent.click(roleOption);
-
-    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+    await openFillAndSubmit();
 
     await waitFor(() => {
       expect(createUser).toHaveBeenCalledWith(
@@ -187,21 +191,7 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     });
 
     renderComponent();
-
-    fireEvent.click(screen.getByRole("button", { name: /create users/i }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("user-form")).toBeInTheDocument();
-    });
-
-    fillUserForm();
-
-    const roleTrigger = screen.getByRole("combobox", { name: /select role/i });
-    fireEvent.keyDown(roleTrigger, { key: "ArrowDown" });
-    const roleOption = await screen.findByRole("option", { name: /admin/i });
-    fireEvent.click(roleOption);
-
-    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+    await openFillAndSubmit();
 
     // Readable error message renders inside the drawer
     await waitFor(() => {
