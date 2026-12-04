@@ -30,7 +30,7 @@ const LoginPage = () => {
   const { isAllowed } = usePermission();
 
 
-  const { data: selfData, refetch } = useQuery({
+  const { refetch } = useQuery({
     queryKey: ["self"],
     queryFn: getSelf,
     enabled: false, // warn: Don't run on mount, only after login

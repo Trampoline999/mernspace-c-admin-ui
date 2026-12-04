@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
 import React, { useState, createContext, useContext } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "motion/react";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "react-router-dom";
 
@@ -11,6 +11,7 @@ const EASE_DRAWER = [0.32, 0.72, 0, 1];
 
 const SidebarContext = createContext(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook and provider are one feature; splitting the file would scatter it
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
   if (!context) {
@@ -64,11 +65,11 @@ export const DesktopSidebar = ({
   children,
   ...props
 }) => {
-  const { open, setOpen, animate } = useSidebar();
+  const { open, setOpen: _setOpen, animate: _animate } = useSidebar();
   const shouldReduceMotion = useReducedMotion();
   return (
     <>
-      <motion.div
+      <Motion.div
         className={cn(
           "h-full py-4 px-2.5 hidden md:flex md:flex-col bg-neutral-100 dark:bg-neutral-800 shrink-0 overflow-x-hidden border-r border-neutral-200 dark:border-neutral-800 relative z-20",
           className
@@ -82,7 +83,7 @@ export const DesktopSidebar = ({
         }}
         {...props}>
         {children}
-      </motion.div>
+      </Motion.div>
     </>
   );
 };
@@ -108,14 +109,14 @@ export const MobileSidebar = ({
         </div>
         <AnimatePresence>
           {open && (
-            <motion.div
-              initial={{ transform: "translateX(-100%)", opacity: 0 }}
-              animate={{ transform: "translateX(0%)", opacity: 1 }}
-              exit={{ transform: "translateX(-100%)", opacity: 0 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.25,
-                ease: EASE_DRAWER,
-              }}
+              <Motion.div
+                initial={{ transform: "translateX(-100%)", opacity: 0 }}
+                animate={{ transform: "translateX(0%)", opacity: 1 }}
+                exit={{ transform: "translateX(-100%)", opacity: 0 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.25,
+                  ease: EASE_DRAWER,
+                }}
               className={cn(
                 "fixed h-full w-full inset-0 bg-white dark:bg-neutral-900 p-10 z-[100] flex flex-col justify-between",
                 className
@@ -126,7 +127,7 @@ export const MobileSidebar = ({
                 <IconX />
               </div>
               {children}
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>
@@ -160,7 +161,7 @@ export const SidebarLink = ({
       <span className="h-10 w-10 shrink-0 flex items-center justify-center">
         {link.icon}
       </span>
-      <motion.span
+      <Motion.span
         animate={{
           opacity: animate ? (open ? 1 : 0) : 1,
           width: animate ? (open ? "auto" : 0) : "auto",
@@ -171,7 +172,7 @@ export const SidebarLink = ({
         }}
         className="text-neutral-700 dark:text-neutral-200 text-sm whitespace-nowrap overflow-hidden inline-block !p-0 !m-0">
         {labelContent}
-      </motion.span>
+      </Motion.span>
     </NavLink>
   );
 };

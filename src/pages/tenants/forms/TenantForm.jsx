@@ -173,6 +173,8 @@ export function TenantDrawer({
 
   useEffect(() => {
     if (open) {
+      // Intentional remount counter: resets the form each time the drawer opens
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormKey((prev) => prev + 1);
     }
   }, [open]);

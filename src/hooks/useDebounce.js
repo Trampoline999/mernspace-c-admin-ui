@@ -12,7 +12,7 @@ const useDebounce = (inputText, delay = 300) => {
     }, delay)
 
     return () => clearTimeout(timer)
-  }, [inputText])
+  }, [inputText, delay])
 
   return debouncedSearch
 }
