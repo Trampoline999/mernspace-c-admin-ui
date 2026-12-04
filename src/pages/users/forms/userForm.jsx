@@ -13,7 +13,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import {
-  Field,
+  Field as FieldWrapper,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -27,12 +27,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { validateField, validateUserForm } from "./userFormSchema";
+import { QueryClient, useMutation } from "@tanstack/react-query";
+import { createUser } from "@/http/api";
 
 export const ROLE_OPTIONS = [
   { value: "admin", label: "Admin" },
   { value: "manager", label: "Manager" },
   { value: "employee", label: "Employee" },
   { value: "customer", label: "Customer" },
+];
+
+export const RESTAURANT_OPTIONS = [
+  { value: "1", label: "Grand Palace Hotel" },
+  { value: "2", label: "Seaside Residency" },
 ];
 
 const cardClassName =
@@ -50,12 +57,13 @@ export function UserForm({
   onCancel,
   isSubmitting = false,
 }) {
-  const form = useForm({
+  const { Field, handleSubmit } = useForm({
     defaultValues: {
       firstName: initialValues?.firstName || "",
       lastName: initialValues?.lastName || "",
       email: initialValues?.email || "",
       role: initialValues?.role || "",
+      tenantId: initialValues?.tenantId || initialValues?.restaurantId || "",
       password: "",
       confirmPassword: "",
     },
@@ -63,9 +71,31 @@ export function UserForm({
       onSubmit: ({ value }) => validateUserForm(value),
     },
     onSubmit: async ({ value }) => {
-      await onSubmit?.(value);
+      await onSubmit?.({
+        ...value,
+        restaurantId: value.tenantId,
+      });
     },
   });
+
+
+  const createUserRequest = async (userData) => {
+
+    const response = await createUser(userData)
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || "Failed to create user");
+    }
+    return response.json();
+  }
+
+  const { mutate } = useMutation({
+    mutationKey: ["create"],
+    mutationFn: createUserRequest,
+    onSuccess: () => {
+      QueryClient()
+    }
+  })
 
   return (
     <form
@@ -74,10 +104,10 @@ export function UserForm({
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        form.handleSubmit();
+        handleSubmit();
       }}
       className="space-y-6"
-    >
+    > 
       {/* Basic info Card */}
       <Card className={cardClassName}>
         <CardHeader className="p-0 pb-1">
@@ -85,7 +115,7 @@ export function UserForm({
         </CardHeader>
         <CardContent className="p-0 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <form.Field
+            <Field
               name="firstName"
               validators={{
                 onChange: ({ value }) => validateField("firstName", value),
@@ -94,7 +124,7 @@ export function UserForm({
               {(field) => {
                 const hasError = field.state.meta.errors.length > 0;
                 return (
-                  <Field data-invalid={hasError || undefined}>
+                  <FieldWrapper data-invalid={hasError || undefined}>
                     <FieldLabel
                       htmlFor={field.name}
                       className={fieldLabelClassName}
@@ -114,12 +144,12 @@ export function UserForm({
                     {hasError && (
                       <FieldError>{field.state.meta.errors[0]}</FieldError>
                     )}
-                  </Field>
+                  </FieldWrapper>
                 );
               }}
-            </form.Field>
+            </Field>
 
-            <form.Field
+            <Field
               name="lastName"
               validators={{
                 onChange: ({ value }) => validateField("lastName", value),
@@ -128,7 +158,7 @@ export function UserForm({
               {(field) => {
                 const hasError = field.state.meta.errors.length > 0;
                 return (
-                  <Field data-invalid={hasError || undefined}>
+                  <FieldWrapper data-invalid={hasError || undefined}>
                     <FieldLabel
                       htmlFor={field.name}
                       className={fieldLabelClassName}
@@ -148,13 +178,13 @@ export function UserForm({
                     {hasError && (
                       <FieldError>{field.state.meta.errors[0]}</FieldError>
                     )}
-                  </Field>
+                  </FieldWrapper>
                 );
               }}
-            </form.Field>
+            </Field>
           </div>
 
-          <form.Field
+          <Field
             name="email"
             validators={{
               onChange: ({ value }) => validateField("email", value),
@@ -163,7 +193,7 @@ export function UserForm({
             {(field) => {
               const hasError = field.state.meta.errors.length > 0;
               return (
-                <Field data-invalid={hasError || undefined}>
+                <FieldWrapper data-invalid={hasError || undefined}>
                   <FieldLabel
                     htmlFor={field.name}
                     className={fieldLabelClassName}
@@ -184,10 +214,10 @@ export function UserForm({
                   {hasError && (
                     <FieldError>{field.state.meta.errors[0]}</FieldError>
                   )}
-                </Field>
+                </FieldWrapper>
               );
             }}
-          </form.Field>
+          </Field>
         </CardContent>
       </Card>
 
@@ -198,7 +228,7 @@ export function UserForm({
         </CardHeader>
         <CardContent className="p-0 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <form.Field
+            <Field
               name="password"
               validators={{
                 onChange: ({ value }) => validateField("password", value),
@@ -207,7 +237,7 @@ export function UserForm({
               {(field) => {
                 const hasError = field.state.meta.errors.length > 0;
                 return (
-                  <Field data-invalid={hasError || undefined}>
+                  <FieldWrapper data-invalid={hasError || undefined}>
                     <FieldLabel
                       htmlFor={field.name}
                       className={fieldLabelClassName}
@@ -228,12 +258,12 @@ export function UserForm({
                     {hasError && (
                       <FieldError>{field.state.meta.errors[0]}</FieldError>
                     )}
-                  </Field>
+                  </FieldWrapper>
                 );
               }}
-            </form.Field>
+            </Field>
 
-            <form.Field
+            <Field
               name="confirmPassword"
               validators={{
                 onChange: ({ value, fieldApi }) =>
@@ -245,7 +275,7 @@ export function UserForm({
               {(field) => {
                 const hasError = field.state.meta.errors.length > 0;
                 return (
-                  <Field data-invalid={hasError || undefined}>
+                  <FieldWrapper data-invalid={hasError || undefined}>
                     <FieldLabel
                       htmlFor={field.name}
                       className={fieldLabelClassName}
@@ -266,10 +296,10 @@ export function UserForm({
                     {hasError && (
                       <FieldError>{field.state.meta.errors[0]}</FieldError>
                     )}
-                  </Field>
+                  </FieldWrapper>
                 );
               }}
-            </form.Field>
+            </Field>
           </div>
         </CardContent>
       </Card>
@@ -280,7 +310,7 @@ export function UserForm({
           <CardTitle className={cardTitleClassName}>Roles</CardTitle>
         </CardHeader>
         <CardContent className="p-0 space-y-4">
-          <form.Field
+          <Field
             name="role"
             validators={{
               onChange: ({ value }) => validateField("role", value),
@@ -289,7 +319,7 @@ export function UserForm({
             {(field) => {
               const hasError = field.state.meta.errors.length > 0;
               return (
-                <Field data-invalid={hasError || undefined}>
+                <FieldWrapper data-invalid={hasError || undefined}>
                   <FieldLabel htmlFor="role" className={fieldLabelClassName}>
                     Select role
                   </FieldLabel>
@@ -315,10 +345,54 @@ export function UserForm({
                   {hasError && (
                     <FieldError>{field.state.meta.errors[0]}</FieldError>
                   )}
-                </Field>
+                </FieldWrapper>
               );
             }}
-          </form.Field>
+          </Field>
+
+          <Field
+            name="tenantId"
+            validators={{
+              onChange: ({ value }) => validateField("tenantId", value),
+            }}
+          >
+            {(field) => {
+              const hasError = field.state.meta.errors.length > 0;
+              return (
+                <FieldWrapper data-invalid={hasError || undefined}>
+                  <FieldLabel
+                    htmlFor={field.name}
+                    className={fieldLabelClassName}
+                  >
+                    Restaurant
+                  </FieldLabel>
+                  <Select
+                    value={field.state.value ? String(field.state.value) : ""}
+                    onValueChange={(val) => field.handleChange(val ?? "")}
+                  >
+                    <SelectTrigger
+                      id={field.name}
+                      aria-label="Select restaurant"
+                      aria-invalid={hasError || undefined}
+                      className="w-full h-9 rounded-md border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm shadow-none"
+                    >
+                      <SelectValue placeholder="Select restaurant" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {RESTAURANT_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {hasError && (
+                    <FieldError>{field.state.meta.errors[0]}</FieldError>
+                  )}
+                </FieldWrapper>
+              );
+            }}
+          </Field>
         </CardContent>
       </Card>
 

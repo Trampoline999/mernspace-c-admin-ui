@@ -1,87 +1,109 @@
 import { z } from "zod";
 
-const toString = (val) =>
-  val === null || val === undefined ? "" : String(val);
+/**
+ * Shared builder for required, trimmed text fields (e.g. first name, last name).
+ */
+const createNameSchema = (label) =>
+  z
+    .string(`${label} is required`)
+    .trim()
+    .min(1, { error: `${label} is required`, abort: true })
+    .min(2, `${label} must be between 2 and 50 characters`)
+    .max(50, `${label} must be between 2 and 50 characters`);
 
-const toTrimmedString = (requiredMessage) =>
-  z.preprocess(
-    (val) => (val === null || val === undefined ? "" : String(val).trim()),
-    z.string().min(1, requiredMessage)
-  );
+/**
+ * Individual field schemas so each field rule can be inspected,
+ * tested, and debugged independently.
+ */
+export const userFieldSchemas = {
+  firstName: createNameSchema("First name"),
+  lastName: createNameSchema("Last name"),
 
-export const userFormBaseSchema = z.object({
-  firstName: toTrimmedString("First name is required").pipe(
-    z
-      .string()
-      .min(2, "First name must be between 2 and 50 characters")
-      .max(50, "First name must be between 2 and 50 characters")
-  ),
-  lastName: toTrimmedString("Last name is required").pipe(
-    z
-      .string()
-      .min(2, "Last name must be between 2 and 50 characters")
-      .max(50, "Last name must be between 2 and 50 characters")
-  ),
-  email: toTrimmedString("Email is required").pipe(
-    z.string().email("Invalid email address")
-  ),
-  role: toTrimmedString("Please select a role"),
-  password: z.preprocess(
-    toString,
-    z
-      .string()
-      .min(1, "Password is required")
-      .min(8, "Password should be at least 8 characters")
-  ),
-  confirmPassword: z.preprocess(
-    toString,
-    z.string().min(1, "Confirm password is required")
-  ),
-});
+  email: z
+    .string("Email is required")
+    .trim()
+    .min(1, { error: "Email is required", abort: true })
+    .email("Invalid email address"),
 
-export const userFormSchema = userFormBaseSchema.superRefine((data, ctx) => {
-  if (data.confirmPassword && data.password !== data.confirmPassword) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Passwords do not match",
-      path: ["confirmPassword"],
-    });
-  }
-});
+  role: z
+    .string("Please select a role")
+    .trim()
+    .min(1, "Please select a role"),
 
-export const validateField = (fieldName, value, formValues) => {
-  if (fieldName === "confirmPassword") {
-    const password = formValues?.password;
-    if (!value) return "Confirm password is required";
-    if (password && value !== password) {
-      return "Passwords do not match";
+  tenantId: z.string().optional(),
+
+  // Passwords are not trimmed so leading/trailing spaces remain meaningful.
+  password: z
+    .string("Password is required")
+    .min(1, { error: "Password is required", abort: true })
+    .min(8, "Password should be at least 8 characters"),
+
+  confirmPassword: z
+    .string("Confirm password is required")
+    .min(1, "Confirm password is required"),
+};
+
+/**
+ * Shared password-match check used by both single-field and full-form validation.
+ * Skips the mismatch check while confirmPassword is still empty so the required error wins.
+ */
+const doPasswordsMatch = (password, confirmPassword) =>
+  !confirmPassword || password === confirmPassword;
+
+/**
+ * Full user form schema including cross-field password confirmation.
+ */
+export const userFormSchema = z
+  .object(userFieldSchemas)
+  .refine((data) => doPasswordsMatch(data.password, data.confirmPassword), {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+/**
+ * Converts Zod validation issues into a `{ [fieldName]: firstErrorMessage }` map.
+ */
+const formatFieldErrors = (issues) => {
+  const fields = {};
+  for (const issue of issues) {
+    const fieldName = issue.path[0];
+    if (fieldName && !fields[fieldName]) {
+      fields[fieldName] = issue.message;
     }
-    return undefined;
   }
+  return fields;
+};
 
-  const fieldSchema = userFormBaseSchema.shape[fieldName];
+/**
+ * Validates a single field on change using `userFieldSchemas`.
+ * Pass `formValues` (e.g. `{ password }`) when validating dependent fields like `confirmPassword`.
+ */
+export const validateField = (fieldName, value, formValues) => {
+  const fieldSchema = userFieldSchemas[fieldName];
   if (!fieldSchema) return undefined;
 
-  const result = fieldSchema.safeParse(value);
+  const normalizedValue = value ?? (fieldName === "tenantId" ? undefined : "");
+  const result = fieldSchema.safeParse(normalizedValue);
   if (!result.success) {
     return result.error.issues[0]?.message;
   }
+
+  if (
+    fieldName === "confirmPassword" &&
+    !doPasswordsMatch(formValues?.password ?? "", normalizedValue)
+  ) {
+    return "Passwords do not match";
+  }
+
   return undefined;
 };
 
 /**
- * Validates the full form against the centralized schema on submit.
+ * Validates all user form fields on submit and returns TanStack Form's `{ fields }` error shape.
  */
 export const validateUserForm = (values) => {
   const result = userFormSchema.safeParse(values);
   if (result.success) return undefined;
 
-  const fields = {};
-  for (const issue of result.error.issues) {
-    const field = issue.path[0];
-    if (field && !fields[field]) {
-      fields[field] = issue.message;
-    }
-  }
-  return { fields };
+  return { fields: formatFieldErrors(result.error.issues) };
 };

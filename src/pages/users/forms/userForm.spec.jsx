@@ -19,6 +19,7 @@ describe("UserForm Component", () => {
     expect(screen.getByLabelText(/last name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/select role/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/restaurant/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
 
@@ -82,6 +83,7 @@ describe("UserForm Component", () => {
           lastName: "Doe",
           email: "john@example.com",
           role: "admin",
+          tenantId: "1",
         }}
         onSubmit={handleSubmit}
       />
@@ -103,6 +105,7 @@ describe("UserForm Component", () => {
           lastName: "Doe",
           email: "john@example.com",
           role: "admin",
+          tenantId: "1",
           password: "password123",
           confirmPassword: "password123",
         })

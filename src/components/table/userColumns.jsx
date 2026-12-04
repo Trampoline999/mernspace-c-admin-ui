@@ -43,4 +43,13 @@ export const columns = [
       }
     },
   },
+  {
+    id: "Resturant",
+    accessorFn: (row) => row.createdAt || row["created at"] || "",
+    header: "resturant",
+    cell: ({ getValue }) => {
+      const val = getValue();
+      return val;
+    },
+  },
 ];
