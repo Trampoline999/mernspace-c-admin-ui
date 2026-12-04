@@ -2,7 +2,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { UserDrawer, UserForm } from "./UserForm";
+import { UserDrawer, UserForm } from "./userForm";
 
 describe("UserForm Component", () => {
   it("renders all form sections, fields, and action buttons", () => {
@@ -118,6 +118,13 @@ describe("UserForm Component", () => {
     fireEvent.click(cancelButton);
 
     expect(handleCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables Save and Cancel while isSubmitting is true", () => {
+    render(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} isSubmitting={true} />);
+
+    expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
   });
 });
 
