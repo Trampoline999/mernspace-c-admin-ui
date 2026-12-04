@@ -10,7 +10,7 @@ export const columns = [
   {
     accessorKey: "username",
     header: "Username",
-    accessorFn: (row) => `${row.firstName} ${row.lastName}` || "-",
+    accessorFn: (row) => `${row.firstName} ${row.lastName}`.trim() || "-",
     cell: ({ getValue }) => {
       const name = getValue();
       return name ? name.charAt(0).toUpperCase() + name.slice(1) : "-";

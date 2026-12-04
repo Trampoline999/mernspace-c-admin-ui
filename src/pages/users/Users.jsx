@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 
 import {
@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/select";
 import { DataTable } from "@/shared/DataTable";
 import { useAuthStore } from "@/store";
-import { getUsers } from "@/http/api";
-import { UserDrawer } from "./forms/UserForm";
+import { createUser, getUsers } from "@/http/api";
+import { UserDrawer } from "./forms/userForm";
 import { UserFilters } from "./UserFilters";
 import useDebounce from "@/hooks/useDebounce.js";
 
@@ -81,6 +81,26 @@ const Users = () => {
     },
     placeholderData: keepPreviousData,
     enabled: user?.role === "admin",
+  });
+
+  const queryClient = useQueryClient();
+  const [createError, setCreateError] = useState(null);
+
+  const createMutate = useMutation({
+    // Wrap so the mutation context (2nd arg) is not forwarded to axios as config
+    mutationFn: (userData) => createUser(userData),
+    onSuccess: () => {
+      setCreateError(null);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      setIsDrawerOpen(false);
+    },
+    onError: (mutationError) => {
+      setCreateError(
+        mutationError?.response?.data?.message ||
+          mutationError?.message ||
+          "Failed to create user."
+      );
+    },
   });
 
   // Role Protection: Only admins can view this page
@@ -166,9 +186,9 @@ const Users = () => {
         <UserDrawer
           open={isDrawerOpen}
           onOpenChange={setIsDrawerOpen}
-          onSuccess={() => {
-            setIsDrawerOpen(false);
-          }}
+          onSubmit={createMutate.mutateAsync}
+          isSubmitting={createMutate.isPending}
+          error={createError}
         />
       </div>
     </div>

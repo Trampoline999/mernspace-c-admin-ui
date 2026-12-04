@@ -30,7 +30,7 @@ import { validateField, validateUserForm } from "./userFormSchema";
 import { QueryClient, useMutation } from "@tanstack/react-query";
 import { createUser } from "@/http/api";
 
-export const ROLE_OPTIONS = [
+const ROLE_OPTIONS = [
   { value: "admin", label: "Admin" },
   { value: "manager", label: "Manager" },
   { value: "employee", label: "Employee" },
@@ -424,12 +424,16 @@ export function UserDrawer({
   open,
   onOpenChange,
   trigger,
-  onSuccess,
+  onSubmit,
+  isSubmitting = false,
+  error,
 }) {
   const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     if (open) {
+      // Intentional remount counter: resets the form each time the drawer opens
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormKey((prev) => prev + 1);
     }
   }, [open]);
@@ -457,11 +461,25 @@ export function UserDrawer({
         </DrawerHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium"
+            >
+              {error}
+            </div>
+          )}
           <UserForm
             key={formKey}
+            isSubmitting={isSubmitting}
             onSubmit={async (values) => {
-              await onSuccess?.(values);
-              onOpenChange?.(false);
+              try {
+                await onSubmit?.(values);
+                onOpenChange?.(false);
+              } catch {
+                // Failure is surfaced through the error prop; keep the drawer
+                // open with values intact instead of leaking the rejection.
+              }
             }}
             onCancel={() => onOpenChange?.(false)}
           />

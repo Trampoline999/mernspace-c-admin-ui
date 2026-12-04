@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Search } from "lucide-react";
 import {
   Select,
@@ -8,7 +7,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { useQuery } from "@tanstack/react-query";
 
 export const UserFilters = ({ filters, onFilterChange }) => {
 
