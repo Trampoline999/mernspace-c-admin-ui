@@ -19,3 +19,5 @@ export const getTenants = (paramsOrQuery) => {
 };
 
 export const createTenant = (tenantData) => api.post("/tenants", tenantData);
+
+export const createUser = (userData) => api.post("/users", userData);
