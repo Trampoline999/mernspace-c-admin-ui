@@ -152,6 +152,7 @@ const LoginPage = () => {
                   htmlType="submit"
                   style={{ width: "100%" }}
                   loading={isPending}
+                  className="!h-9 !rounded-lg !font-medium !border-[#DC4A2E] !bg-gradient-to-b !from-[#FF755A] !to-[#F65F42] !text-white !shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1.5px_1px_rgba(0,0,0,0.16),0_2px_6px_-1px_rgba(246,95,66,0.32)] hover:!from-[#FF8168] hover:!to-[#EA5437] active:scale-[0.96] transition-[transform,filter] duration-150 ease-[var(--ease-out)]"
                 >
                   login
                 </Button>

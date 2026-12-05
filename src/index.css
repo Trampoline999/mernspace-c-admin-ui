@@ -58,6 +58,14 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -93,6 +101,8 @@
 }
 
 .dark {
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -130,6 +140,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   html,
   body {
     font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -140,4 +154,47 @@
 /* Ensure global font overrides any 3rd party reset (e.g. antd reset.css) */
 body, html, #root, button, input, optgroup, select, textarea {
   font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+@keyframes field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-field-error {
+  animation: field-error-in 180ms var(--ease-out) both;
+}
+
+/* Respect prefers-reduced-motion with gentle opacity fallbacks instead of removing all feedback */
+@media (prefers-reduced-motion: reduce) {
+  .animate-field-error {
+    animation: field-error-fade 180ms ease-out both;
+  }
+
+  [data-slot="drawer-popup"],
+  [data-slot="select-content"] {
+    transition-property: opacity !important;
+    transition-duration: 200ms !important;
+    transition-timing-function: ease-out !important;
+  }
+
+  [data-slot="button"]:active,
+  [data-slot="select-trigger"]:active {
+    transform: none !important;
+  }
+}
+
+@keyframes field-error-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

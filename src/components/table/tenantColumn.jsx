@@ -4,7 +4,7 @@ export const columns = [
     header: "ID",
     cell: ({ getValue }) => {
       const id = getValue();
-      return id;
+      return <span className="tabular-nums">{id}</span>;
     }
   },
   {

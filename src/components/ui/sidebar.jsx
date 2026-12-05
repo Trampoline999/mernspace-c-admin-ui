@@ -6,6 +6,7 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "react-router-dom";
 
 // Emil Kowalski easing tokens
+const EASE_OUT = [0.23, 1, 0.32, 1];
 const EASE_IN_OUT = [0.77, 0, 0.175, 1];
 const EASE_DRAWER = [0.32, 0.72, 0, 1];
 
@@ -107,15 +108,27 @@ export const MobileSidebar = ({
             className="text-neutral-800 dark:text-neutral-200 cursor-pointer"
             onClick={() => setOpen(!open)} />
         </div>
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {open && (
               <Motion.div
-                initial={{ transform: "translateX(-100%)", opacity: 0 }}
-                animate={{ transform: "translateX(0%)", opacity: 1 }}
-                exit={{ transform: "translateX(-100%)", opacity: 0 }}
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { transform: "translateX(-100%)", opacity: 0 }
+                }
+                animate={
+                  shouldReduceMotion
+                    ? { opacity: 1 }
+                    : { transform: "translateX(0%)", opacity: 1 }
+                }
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { transform: "translateX(-100%)", opacity: 0 }
+                }
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.25,
-                  ease: EASE_DRAWER,
+                  duration: shouldReduceMotion ? 0.2 : 0.35,
+                  ease: shouldReduceMotion ? "easeOut" : EASE_DRAWER,
                 }}
               className={cn(
                 "fixed h-full w-full inset-0 bg-white dark:bg-neutral-900 p-10 z-[100] flex flex-col justify-between",
@@ -151,8 +164,8 @@ export const SidebarLink = ({
       to={link.href}
       className={({ isActive }) =>
         cn(
-          "flex items-center h-10 w-full rounded-md text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,transform] duration-150 active:scale-[0.98] group/sidebar cursor-pointer overflow-hidden",
-          isActive && "bg-neutral-200/80 dark:bg-neutral-700/80 font-medium",
+          "flex items-center h-10 w-full rounded-md text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] group/sidebar cursor-pointer overflow-hidden select-none",
+          isActive && "bg-neutral-200/80 dark:bg-neutral-700/80 font-medium text-neutral-900 dark:text-white",
           className
         )
       }
@@ -164,13 +177,13 @@ export const SidebarLink = ({
       <Motion.span
         animate={{
           opacity: animate ? (open ? 1 : 0) : 1,
-          width: animate ? (open ? "auto" : 0) : "auto",
+          x: shouldReduceMotion || !animate ? 0 : open ? 0 : -4,
         }}
         transition={{
-          duration: shouldReduceMotion ? 0 : 0.2,
-          ease: EASE_IN_OUT,
+          duration: shouldReduceMotion ? 0.12 : 0.18,
+          ease: EASE_OUT,
         }}
-        className="text-neutral-700 dark:text-neutral-200 text-sm whitespace-nowrap overflow-hidden inline-block !p-0 !m-0">
+        className="text-neutral-700 dark:text-neutral-200 text-sm whitespace-nowrap inline-block !p-0 !m-0">
         {labelContent}
       </Motion.span>
     </NavLink>

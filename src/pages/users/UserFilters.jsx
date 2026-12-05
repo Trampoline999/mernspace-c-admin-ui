@@ -20,7 +20,7 @@ export const UserFilters = ({ filters, onFilterChange }) => {
     <div className="flex items-center gap-3 flex-wrap flex-1">
       {/* Search Input */}
       <div className="relative w-full sm:w-64 md:w-72">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+        <Search aria-hidden="true" strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
         <Input
           type="text"
           placeholder="Search..."

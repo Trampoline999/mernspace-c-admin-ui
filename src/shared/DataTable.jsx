@@ -96,7 +96,7 @@ export function DataTable({
   const pageItems = getPageItems(pageCount, currentPage);
 
   return (
-    <div className="overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+    <div className="overflow-hidden rounded-xl shadow-[var(--shadow-border)] bg-white dark:bg-neutral-900">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -153,7 +153,7 @@ export function DataTable({
       {!isLoading && totalItems > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-3.5 px-6 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
           {/* Showing X to Y of Z */}
-          <div className="text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
             Showing{" "}
             <span className="font-semibold text-neutral-800 dark:text-neutral-200">
               {startRange}
@@ -175,10 +175,10 @@ export function DataTable({
               type="button"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="w-8 h-8 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300 disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42] hover:not-disabled:text-[#F65F42] transition-colors"
+              className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
               aria-label="Previous page"
             >
-              <ChevronLeftIcon className="w-4 h-4 stroke-[1.5]" />
+              <ChevronLeftIcon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
             </button>
 
             {pageItems.map((item, idx) => {
@@ -199,9 +199,9 @@ export function DataTable({
                   key={item}
                   type="button"
                   onClick={() => table.setPageIndex(item)}
-                  className={`w-8 h-8 rounded text-sm flex items-center justify-center cursor-pointer select-none transition-colors ${isActive
-                    ? "border border-[#F65F42] text-[#F65F42] bg-white dark:bg-neutral-800 font-medium"
-                    : "border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 bg-white dark:bg-neutral-800 hover:border-[#F65F42] hover:text-[#F65F42]"
+                  className={`relative w-8 h-8 rounded-lg text-sm tabular-nums flex items-center justify-center cursor-pointer select-none transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:-inset-[3px] ${isActive
+                    ? "border border-[#DC4A2E] bg-gradient-to-b from-[#FF755A] to-[#F65F42] text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1px_1px_rgba(0,0,0,0.16),0_1px_4px_rgba(246,95,66,0.28)]"
+                    : "border border-neutral-200/90 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#F65F42]/60 hover:text-[#F65F42]"
                     }`}
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -214,10 +214,10 @@ export function DataTable({
               type="button"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="w-8 h-8 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300 disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42] hover:not-disabled:text-[#F65F42] transition-colors"
+              className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
               aria-label="Next page"
             >
-              <ChevronRightIcon className="w-4 h-4 stroke-[1.5]" />
+              <ChevronRightIcon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
             </button>
           </div>
         </div>

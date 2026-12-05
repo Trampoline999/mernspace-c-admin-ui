@@ -75,22 +75,22 @@ export default function Header() {
       {/* Left side: Tenant address */}
       <div className="flex items-center">
         {tenantAddress && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-pretty bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
             {tenantAddress}
           </span>
         )}
       </div>
 
       {/* Right side: Notifications & User profile */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {/* Notification Bell */}
         <button
           type="button"
-          className="relative p-2 rounded-full text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-[transform,background-color,color] duration-150 active:scale-95 cursor-pointer border-0 bg-transparent flex items-center justify-center select-none"
+          className="relative size-10 rounded-full text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] cursor-pointer border-0 bg-transparent flex items-center justify-center select-none"
           aria-label="Notifications"
         >
-          <Bell className="w-5 h-5 text-neutral-600 dark:text-neutral-300" />
+          <Bell aria-hidden="true" strokeWidth={1.75} className="w-5 h-5 text-neutral-600 dark:text-neutral-300" />
         </button>
 
         {/* User profile icon and dropdown */}
@@ -102,13 +102,13 @@ export default function Header() {
           trigger={["click"]}
           placement="bottomRight"
         >
-          <div className="flex items-center gap-1.5 cursor-pointer p-1 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-[transform,background-color] duration-150 active:scale-95 select-none">
+          <div className="relative flex items-center gap-1.5 cursor-pointer p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] select-none">
             <img
               src={user?.avatar || DEFAULT_AVATAR}
               alt={displayName}
-              className="w-7 h-7 rounded-full object-cover border border-neutral-200 dark:border-neutral-700 shadow-xs shrink-0"
+              className="w-7 h-7 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 shrink-0"
             />
-            <ChevronDown className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0" />
+            <ChevronDown aria-hidden="true" strokeWidth={1.75} className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0" />
           </div>
         </Dropdown>
       </div>

@@ -1,12 +1,45 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { UserDrawer, UserForm } from "./userForm";
+import { getTenants } from "@/http/api";
+
+vi.mock("@/http/api", () => ({
+  getTenants: vi.fn(),
+  createUser: vi.fn(),
+}));
+
+const renderWithClient = (ui) => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
+    },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  );
+};
 
 describe("UserForm Component", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getTenants.mockResolvedValue({
+      data: {
+        data: [
+          { id: 1, name: "Grand Palace Hotel", address: "MG Road" },
+          { id: 2, name: "Seaside Residency", address: "Marine Drive" },
+        ],
+        total: 2,
+      },
+    });
+  });
+
   it("renders all form sections, fields, and action buttons", () => {
-    render(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
 
     // Section Titles
     expect(screen.getByText("Basic info")).toBeInTheDocument();
@@ -36,7 +69,7 @@ describe("UserForm Component", () => {
 
   it("shows validation errors when submitting empty required fields", async () => {
     const handleSubmit = vi.fn();
-    render(<UserForm onSubmit={handleSubmit} />);
+    renderWithClient(<UserForm onSubmit={handleSubmit} />);
 
     const saveButton = screen.getByRole("button", { name: /save/i });
     fireEvent.click(saveButton);
@@ -54,7 +87,7 @@ describe("UserForm Component", () => {
   });
 
   it("validates password mismatch and invalid email format", async () => {
-    render(<UserForm onSubmit={vi.fn()} />);
+    renderWithClient(<UserForm onSubmit={vi.fn()} />);
 
     const emailInput = screen.getByLabelText(/email/i);
     fireEvent.change(emailInput, { target: { value: "invalid-email" } });
@@ -76,7 +109,7 @@ describe("UserForm Component", () => {
 
   it("submits valid form values successfully", async () => {
     const handleSubmit = vi.fn();
-    render(
+    renderWithClient(
       <UserForm
         initialValues={{
           firstName: "John",
@@ -115,7 +148,7 @@ describe("UserForm Component", () => {
 
   it("calls onCancel when Cancel button is clicked", () => {
     const handleCancel = vi.fn();
-    render(<UserForm onCancel={handleCancel} onSubmit={vi.fn()} />);
+    renderWithClient(<UserForm onCancel={handleCancel} onSubmit={vi.fn()} />);
 
     const cancelButton = screen.getByRole("button", { name: /cancel/i });
     fireEvent.click(cancelButton);
@@ -124,16 +157,42 @@ describe("UserForm Component", () => {
   });
 
   it("disables Save and Cancel while isSubmitting is true", () => {
-    render(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} isSubmitting={true} />);
+    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} isSubmitting={true} />);
 
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
+  });
+
+  it("searches restaurants with debounce and selects tenantId", async () => {
+    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+
+    const restaurantInput = screen.getByLabelText(/restaurant/i);
+    fireEvent.focus(restaurantInput);
+
+    await waitFor(() => {
+      expect(getTenants).toHaveBeenCalledWith("currentPage=1&perPage=20");
+      expect(screen.getByText("Grand Palace Hotel")).toBeInTheDocument();
+      expect(screen.getByText("Seaside Residency")).toBeInTheDocument();
+    });
+
+    fireEvent.change(restaurantInput, { target: { value: "Seaside" } });
+
+    await waitFor(() => {
+      expect(getTenants).toHaveBeenCalledWith(
+        "currentPage=1&perPage=20&search=Seaside"
+      );
+      expect(screen.getByText("Seaside Residency")).toBeInTheDocument();
+      expect(screen.queryByText("Grand Palace Hotel")).not.toBeInTheDocument();
+    });
+
+    fireEvent.mouseDown(screen.getByText("Seaside Residency"));
+    expect(restaurantInput).toHaveValue("Seaside Residency");
   });
 });
 
 describe("UserDrawer Component", () => {
   it("renders drawer title, description, and form when open is true", () => {
-    render(
+    renderWithClient(
       <UserDrawer
         open={true}
         onOpenChange={vi.fn()}

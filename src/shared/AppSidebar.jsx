@@ -9,13 +9,14 @@ import {
   Users,
   BadgePercent,
   Pizza,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
-import { IconLayoutSidebar, IconLayoutSidebarRight } from "@tabler/icons-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 
 const MotionSpan = motion.span;
-const EASE_IN_OUT = [0.77, 0, 0.175, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function AppSidebar({ role }) {
 
@@ -24,35 +25,55 @@ export default function AppSidebar({ role }) {
       label: "Home",
       href: "/home",
       icon: (
-        <Home className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <Home
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+        />
       ),
     },
     {
       label: "Restaurants",
       href: "/tenants",
       icon: (
-        <Utensils className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <Utensils
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+        />
       ),
     },
     {
       label: "Products",
       href: "/products",
       icon: (
-        <ShoppingBasketIcon className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <ShoppingBasketIcon
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+        />
       ),
     },
     {
       label: "Sales",
       href: "/sales",
       icon: (
-        <TrendingUp className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <TrendingUp
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+        />
       ),
     },
     {
       label: "Promos",
       href: "/promos",
       icon: (
-        <BadgePercent className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <BadgePercent
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+        />
       ),
     },
   ];
@@ -65,7 +86,11 @@ export default function AppSidebar({ role }) {
         label: "Users",
         href: "/users",
         icon: (
-          <Users className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+          <Users
+            aria-hidden="true"
+            strokeWidth={1.75}
+            className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+          />
         ),
       });
       return adminLinks;
@@ -75,6 +100,7 @@ export default function AppSidebar({ role }) {
 
 
   const [open, setOpen] = useState(true);
+  const shouldReduceMotion = useReducedMotion();
   return (
     <div className="h-full relative z-20">
       <Sidebar open={open} setOpen={setOpen} animate={true}>
@@ -91,26 +117,58 @@ export default function AppSidebar({ role }) {
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
-              className="flex items-center h-10 w-full rounded-md text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer border-0 bg-transparent overflow-hidden"
+              className="flex items-center h-10 w-full rounded-md text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] cursor-pointer border-0 bg-transparent overflow-hidden select-none"
               title={open ? "Collapse sidebar" : "Expand sidebar"}
+              aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
             >
               <span className="h-10 w-10 shrink-0 flex items-center justify-center">
-                {open ? (
-                  <IconLayoutSidebar className="h-5 w-5 text-neutral-700 dark:text-neutral-200" />
-                ) : (
-                  <IconLayoutSidebarRight className="h-5 w-5 text-neutral-700 dark:text-neutral-200" />
-                )}
+                <AnimatePresence initial={false} mode="popLayout">
+                  <MotionSpan
+                    key={open ? "collapse" : "expand"}
+                    initial={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.25, filter: "blur(4px)" }
+                    }
+                    animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.25, filter: "blur(4px)" }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.15 }
+                        : { type: "spring", duration: 0.3, bounce: 0 }
+                    }
+                    className="flex items-center justify-center"
+                  >
+                    {open ? (
+                      <PanelLeftClose
+                        aria-hidden="true"
+                        strokeWidth={1.75}
+                        className="h-5 w-5 text-neutral-700 dark:text-neutral-200"
+                      />
+                    ) : (
+                      <PanelLeftOpen
+                        aria-hidden="true"
+                        strokeWidth={1.75}
+                        className="h-5 w-5 text-neutral-700 dark:text-neutral-200"
+                      />
+                    )}
+                  </MotionSpan>
+                </AnimatePresence>
               </span>
               <MotionSpan
                 animate={{
                   opacity: open ? 1 : 0,
-                  width: open ? "auto" : 0,
+                  x: shouldReduceMotion ? 0 : open ? 0 : -4,
                 }}
                 transition={{
-                  duration: 0.2,
-                  ease: EASE_IN_OUT,
+                  duration: shouldReduceMotion ? 0.12 : 0.18,
+                  ease: EASE_OUT,
                 }}
-                className="text-sm font-medium text-neutral-700 dark:text-neutral-200 whitespace-nowrap overflow-hidden"
+                className="text-sm font-medium text-neutral-700 dark:text-neutral-200 whitespace-nowrap"
               >
                 Collapse
               </MotionSpan>
@@ -126,24 +184,25 @@ export { AppSidebar };
 
 export const Logo = () => {
   const { open } = useSidebar();
+  const shouldReduceMotion = useReducedMotion();
   return (
     <a
       href="#"
-      className="relative z-20 flex items-center h-10 w-full rounded-md text-sm font-normal text-black hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,transform] duration-150 active:scale-[0.98] overflow-hidden"
+      className="relative z-20 flex items-center h-10 w-full rounded-md text-sm font-normal text-black hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] overflow-hidden select-none"
     >
       <span className="h-10 w-10 shrink-0 flex items-center justify-center">
-        <Pizza className="h-6 w-6 shrink-0 text-[#F65F42]" />
+        <Pizza aria-hidden="true" strokeWidth={1.75} className="h-6 w-6 shrink-0 text-[#F65F42]" />
       </span>
       <MotionSpan
         animate={{
           opacity: open ? 1 : 0,
-          width: open ? "auto" : 0,
+          x: shouldReduceMotion ? 0 : open ? 0 : -4,
         }}
         transition={{
-          duration: 0.2,
-          ease: EASE_IN_OUT,
+          duration: shouldReduceMotion ? 0.12 : 0.18,
+          ease: EASE_OUT,
         }}
-        className="font-medium whitespace-nowrap text-black dark:text-white overflow-hidden"
+        className="font-medium whitespace-nowrap text-black dark:text-white"
       >
         Slice Theory
       </MotionSpan>

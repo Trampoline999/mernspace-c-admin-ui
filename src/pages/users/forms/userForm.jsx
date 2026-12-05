@@ -1,6 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "@tanstack/react-form";
-import { Save, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  AlertCircle,
+  ChevronsUpDown,
+  Loader2,
+  Save,
+  Search,
+  ShieldCheck,
+  Store,
+  User,
+  UserPlus,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +25,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import {
-  Field as FieldWrapper,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field as FieldWrapper, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -26,9 +34,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import useDebounce from "@/hooks/useDebounce.js";
+import { getTenants } from "@/http/api";
 import { validateField, validateUserForm } from "./userFormSchema";
-import { QueryClient, useMutation } from "@tanstack/react-query";
-import { createUser } from "@/http/api";
 
 const ROLE_OPTIONS = [
   { value: "admin", label: "Admin" },
@@ -37,19 +45,281 @@ const ROLE_OPTIONS = [
   { value: "customer", label: "Customer" },
 ];
 
-export const RESTAURANT_OPTIONS = [
-  { value: "1", label: "Grand Palace Hotel" },
-  { value: "2", label: "Seaside Residency" },
-];
+const MotionDiv = motion.div;
+const MotionSpan = motion.span;
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
-const cardClassName =
-  "bg-white dark:bg-neutral-900 rounded-xl shadow-2xs border border-neutral-200/80 dark:border-neutral-800 p-5 gap-4";
-const cardTitleClassName =
-  "text-[15px] font-semibold text-neutral-900 dark:text-neutral-100";
-const fieldLabelClassName =
-  "text-xs font-medium text-neutral-600 dark:text-neutral-400";
-const inputClassName =
-  "h-9 rounded-md border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400";
+const labelClass = "text-xs font-medium text-neutral-600 dark:text-neutral-400";
+const controlClass =
+  "w-full h-10 rounded-lg border border-neutral-200/85 dark:border-neutral-700/80 bg-neutral-50/70 dark:bg-neutral-900/80 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 shadow-none transition-[background-color,border-color,box-shadow,color] duration-150 ease-[var(--ease-out)] hover:border-neutral-300/90 dark:hover:border-neutral-600/80 focus-visible:bg-white dark:focus-visible:bg-neutral-900 focus-visible:border-[#F65F42]/55 focus-visible:ring-3 focus-visible:ring-[#F65F42]/12 aria-invalid:bg-red-50/40 dark:aria-invalid:bg-red-950/20 aria-invalid:border-destructive/80 aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function FormSection({ title, icon, iconTone, children }) {
+  return (
+    <Card className="bg-white dark:bg-neutral-900 rounded-xl shadow-[var(--shadow-border)] border-0 p-5 gap-4 overflow-visible">
+      <CardHeader className="p-0 pb-3 border-b border-neutral-100 dark:border-neutral-800/80 flex flex-row items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className={`w-7 h-7 rounded-lg ring-1 flex items-center justify-center shrink-0 ${iconTone}`}
+        >
+          {icon}
+        </span>
+        <CardTitle className="text-[15px] font-semibold text-balance text-neutral-900 dark:text-neutral-100">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-0 space-y-4">{children}</CardContent>
+    </Card>
+  );
+}
+
+function TextField({
+  fieldComponent,
+  name,
+  label,
+  type = "text",
+  autoComplete = "off",
+  disabled = false,
+  validators,
+}) {
+  const FormField = fieldComponent;
+  return (
+    <FormField
+      name={name}
+      validators={
+        validators || {
+          onChange: ({ value }) => validateField(name, value),
+        }
+      }
+    >
+      {(field) => {
+        const error = field.state.meta.errors[0];
+        return (
+          <FieldWrapper data-invalid={Boolean(error) || undefined}>
+            <FieldLabel htmlFor={field.name} className={labelClass}>
+              {label}
+            </FieldLabel>
+            <Input
+              id={field.name}
+              name={field.name}
+              type={type}
+              autoComplete={autoComplete}
+              disabled={disabled}
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              aria-invalid={Boolean(error) || undefined}
+              className={controlClass}
+            />
+            {error && <FieldError className="text-xs font-medium mt-0.5">{error}</FieldError>}
+          </FieldWrapper>
+        );
+      }}
+    </FormField>
+  );
+}
+
+function RestaurantSearchField({ fieldComponent, initialLabel = "", disabled = false }) {
+  const FormField = fieldComponent;
+  const [searchTerm, setSearchTerm] = useState(initialLabel);
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, []);
+
+  const { data: fetched = [], isFetching, isError } = useQuery({
+    queryKey: ["tenants", "search", debouncedSearch],
+    queryFn: async () => {
+      const params = new URLSearchParams({ currentPage: "1", perPage: "20" });
+      if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+      const response = await getTenants(params.toString());
+      return response?.data?.data || response?.data?.tenants || [];
+    },
+    enabled: isOpen || Boolean(debouncedSearch.trim()),
+  });
+
+  const restaurants = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    if (!query) return fetched;
+    return fetched.filter((item) =>
+      String(item.name || item.label || "").toLowerCase().includes(query)
+    );
+  }, [fetched, debouncedSearch]);
+
+  const iconMotion = shouldReduceMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: { duration: 0.15 },
+      }
+    : {
+        initial: { opacity: 0, scale: 0.25, filter: "blur(4px)" },
+        animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
+        exit: { opacity: 0, scale: 0.25, filter: "blur(4px)" },
+        transition: { type: "spring", duration: 0.3, bounce: 0 },
+      };
+
+  const iconKey = isFetching ? "loading" : searchTerm ? "clear" : "idle";
+
+  return (
+    <FormField
+      name="tenantId"
+      validators={{ onChange: ({ value }) => validateField("tenantId", value) }}
+    >
+      {(field) => {
+        const error = field.state.meta.errors[0];
+        return (
+          <FieldWrapper data-invalid={Boolean(error) || undefined}>
+            <FieldLabel htmlFor={field.name} className={labelClass}>
+              Restaurant
+            </FieldLabel>
+            <div ref={containerRef} className="relative w-full">
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
+                <Input
+                  id={field.name}
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={isOpen}
+                  aria-controls="restaurant-search-listbox"
+                  autoComplete="off"
+                  disabled={disabled}
+                  placeholder="Search restaurant..."
+                  value={searchTerm}
+                  onFocus={() => setIsOpen(true)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    field.handleChange("");
+                    setIsOpen(true);
+                  }}
+                  onKeyDown={(e) => e.key === "Escape" && setIsOpen(false)}
+                  onBlur={() => {
+                    field.handleBlur();
+                    setIsOpen(false);
+                  }}
+                  aria-invalid={Boolean(error) || undefined}
+                  className={`${controlClass} pl-9 pr-9`}
+                />
+
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center text-neutral-400">
+                  <AnimatePresence initial={false} mode="popLayout">
+                    <MotionSpan
+                      key={iconKey}
+                      {...iconMotion}
+                      className="flex items-center justify-center"
+                    >
+                      {iconKey === "loading" ? (
+                        <Loader2
+                          aria-hidden="true"
+                          strokeWidth={1.75}
+                          className="w-4 h-4 animate-spin text-neutral-500 pointer-events-none"
+                        />
+                      ) : iconKey === "clear" ? (
+                        <button
+                          type="button"
+                          aria-label="Clear search"
+                          disabled={disabled}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setSearchTerm("");
+                            field.handleChange("");
+                            setIsOpen(true);
+                          }}
+                          className="relative w-5 h-5 rounded-full bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-neutral-600 dark:text-neutral-200 flex items-center justify-center transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:-inset-2 cursor-pointer"
+                        >
+                          <X aria-hidden="true" strokeWidth={2} className="w-3 h-3" />
+                        </button>
+                      ) : (
+                        <ChevronsUpDown
+                          aria-hidden="true"
+                          strokeWidth={1.75}
+                          className="w-4 h-4 opacity-60 pointer-events-none"
+                        />
+                      )}
+                    </MotionSpan>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <AnimatePresence>
+                {isOpen && (
+                  <MotionDiv
+                    id="restaurant-search-listbox"
+                    role="listbox"
+                    initial={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }
+                    }
+                    transition={{ duration: 0.16, ease: EASE_OUT }}
+                    style={{ transformOrigin: "top center" }}
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-xl bg-white dark:bg-neutral-900 p-1 text-popover-foreground shadow-[0_10px_28px_-6px_rgba(0,0,0,0.1),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_28px_-4px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.1)] overflow-hidden"
+                  >
+                    <div className="max-h-56 overflow-y-auto space-y-0.5">
+                      {isError ? (
+                        <div className="py-3 px-4 text-xs text-destructive text-pretty text-center">
+                          Failed to load restaurants.
+                        </div>
+                      ) : restaurants.length === 0 && !isFetching ? (
+                        <div className="py-3 px-4 text-xs text-neutral-500 text-pretty text-center">
+                          No restaurants found.
+                        </div>
+                      ) : (
+                        restaurants.map((restaurant) => {
+                          const rId = String(restaurant.id || restaurant.value);
+                          const rName = restaurant.name || restaurant.label;
+                          const isSelected = String(field.state.value) === rId;
+
+                          return (
+                            <div
+                              key={rId}
+                              role="option"
+                              aria-selected={isSelected}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setSearchTerm(rName);
+                                field.handleChange(rId);
+                                setIsOpen(false);
+                              }}
+                              className={`flex items-center px-3.5 py-2 text-sm rounded-lg cursor-pointer transition-[background-color,color] duration-100 ease-out select-none ${
+                                isSelected
+                                  ? "bg-neutral-200/70 dark:bg-neutral-800 font-medium text-neutral-950 dark:text-white"
+                                  : "text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70"
+                              }`}
+                            >
+                              <span className="truncate">{rName}</span>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </MotionDiv>
+                )}
+              </AnimatePresence>
+            </div>
+            {error && <FieldError className="text-xs font-medium mt-0.5">{error}</FieldError>}
+          </FieldWrapper>
+        );
+      }}
+    </FormField>
+  );
+}
 
 export function UserForm({
   initialValues,
@@ -57,13 +327,15 @@ export function UserForm({
   onCancel,
   isSubmitting = false,
 }) {
+  const initialTenantId = initialValues?.tenantId || initialValues?.restaurantId || "";
+
   const { Field, handleSubmit } = useForm({
     defaultValues: {
       firstName: initialValues?.firstName || "",
       lastName: initialValues?.lastName || "",
       email: initialValues?.email || "",
       role: initialValues?.role || "",
-      tenantId: initialValues?.tenantId || initialValues?.restaurantId || "",
+      tenantId: initialTenantId,
       password: "",
       confirmPassword: "",
     },
@@ -71,31 +343,9 @@ export function UserForm({
       onSubmit: ({ value }) => validateUserForm(value),
     },
     onSubmit: async ({ value }) => {
-      await onSubmit?.({
-        ...value,
-        restaurantId: value.tenantId,
-      });
+      await onSubmit?.({ ...value, restaurantId: value.tenantId });
     },
   });
-
-
-  const createUserRequest = async (userData) => {
-
-    const response = await createUser(userData)
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to create user");
-    }
-    return response.json();
-  }
-
-  const { mutate } = useMutation({
-    mutationKey: ["create"],
-    mutationFn: createUserRequest,
-    onSuccess: () => {
-      QueryClient()
-    }
-  })
 
   return (
     <form
@@ -107,313 +357,144 @@ export function UserForm({
         handleSubmit();
       }}
       className="space-y-6"
-    > 
-      {/* Basic info Card */}
-      <Card className={cardClassName}>
-        <CardHeader className="p-0 pb-1">
-          <CardTitle className={cardTitleClassName}>Basic info</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field
-              name="firstName"
-              validators={{
-                onChange: ({ value }) => validateField("firstName", value),
-              }}
-            >
-              {(field) => {
-                const hasError = field.state.meta.errors.length > 0;
-                return (
-                  <FieldWrapper data-invalid={hasError || undefined}>
-                    <FieldLabel
-                      htmlFor={field.name}
-                      className={fieldLabelClassName}
-                    >
-                      First name
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      autoComplete="off"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={hasError || undefined}
-                      className={inputClassName}
-                    />
-                    {hasError && (
-                      <FieldError>{field.state.meta.errors[0]}</FieldError>
-                    )}
-                  </FieldWrapper>
-                );
-              }}
-            </Field>
+    >
+      <FormSection
+        title="Basic info"
+        icon={<User strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        iconTone="bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <TextField
+            fieldComponent={Field}
+            name="firstName"
+            label="First name"
+            disabled={isSubmitting}
+          />
+          <TextField
+            fieldComponent={Field}
+            name="lastName"
+            label="Last name"
+            disabled={isSubmitting}
+          />
+        </div>
+        <TextField
+          fieldComponent={Field}
+          name="email"
+          label="Email"
+          type="email"
+          disabled={isSubmitting}
+        />
+      </FormSection>
 
-            <Field
-              name="lastName"
-              validators={{
-                onChange: ({ value }) => validateField("lastName", value),
-              }}
-            >
-              {(field) => {
-                const hasError = field.state.meta.errors.length > 0;
-                return (
-                  <FieldWrapper data-invalid={hasError || undefined}>
-                    <FieldLabel
-                      htmlFor={field.name}
-                      className={fieldLabelClassName}
-                    >
-                      Last name
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      autoComplete="off"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={hasError || undefined}
-                      className={inputClassName}
-                    />
-                    {hasError && (
-                      <FieldError>{field.state.meta.errors[0]}</FieldError>
-                    )}
-                  </FieldWrapper>
-                );
-              }}
-            </Field>
-          </div>
-
-          <Field
-            name="email"
+      <FormSection
+        title="Security info"
+        icon={<ShieldCheck strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        iconTone="bg-gradient-to-br from-sky-50 to-blue-100/80 text-sky-600 ring-sky-500/12 dark:from-sky-950/60 dark:to-blue-950/50 dark:text-sky-300"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <TextField
+            fieldComponent={Field}
+            name="password"
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            disabled={isSubmitting}
+          />
+          <TextField
+            fieldComponent={Field}
+            name="confirmPassword"
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            disabled={isSubmitting}
             validators={{
-              onChange: ({ value }) => validateField("email", value),
+              onChange: ({ value, fieldApi }) =>
+                validateField("confirmPassword", value, {
+                  password: fieldApi.form.getFieldValue("password"),
+                }),
             }}
-          >
-            {(field) => {
-              const hasError = field.state.meta.errors.length > 0;
-              return (
-                <FieldWrapper data-invalid={hasError || undefined}>
-                  <FieldLabel
-                    htmlFor={field.name}
-                    className={fieldLabelClassName}
+          />
+        </div>
+      </FormSection>
+
+      <FormSection
+        title="Roles"
+        icon={<Store strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        iconTone="bg-gradient-to-br from-emerald-50 to-teal-100/80 text-emerald-600 ring-emerald-500/12 dark:from-emerald-950/60 dark:to-teal-950/50 dark:text-emerald-300"
+      >
+        <Field
+          name="role"
+          validators={{ onChange: ({ value }) => validateField("role", value) }}
+        >
+          {(field) => {
+            const error = field.state.meta.errors[0];
+            return (
+              <FieldWrapper data-invalid={Boolean(error) || undefined}>
+                <FieldLabel htmlFor="role" className={labelClass}>
+                  Select role
+                </FieldLabel>
+                <Select
+                  value={field.state.value || ""}
+                  onValueChange={(val) => field.handleChange(val ?? "")}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    id="role"
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(error) || undefined}
+                    className={controlClass}
                   >
-                    Email
-                  </FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="email"
-                    autoComplete="off"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    aria-invalid={hasError || undefined}
-                    className={inputClassName}
-                  />
-                  {hasError && (
-                    <FieldError>{field.state.meta.errors[0]}</FieldError>
-                  )}
-                </FieldWrapper>
-              );
-            }}
-          </Field>
-        </CardContent>
-      </Card>
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ROLE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {error && <FieldError className="text-xs font-medium mt-0.5">{error}</FieldError>}
+              </FieldWrapper>
+            );
+          }}
+        </Field>
 
-      {/* Security info Card */}
-      <Card className={cardClassName}>
-        <CardHeader className="p-0 pb-1">
-          <CardTitle className={cardTitleClassName}>Security info</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field
-              name="password"
-              validators={{
-                onChange: ({ value }) => validateField("password", value),
-              }}
-            >
-              {(field) => {
-                const hasError = field.state.meta.errors.length > 0;
-                return (
-                  <FieldWrapper data-invalid={hasError || undefined}>
-                    <FieldLabel
-                      htmlFor={field.name}
-                      className={fieldLabelClassName}
-                    >
-                      Password
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      type="password"
-                      autoComplete="new-password"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={hasError || undefined}
-                      className={inputClassName}
-                    />
-                    {hasError && (
-                      <FieldError>{field.state.meta.errors[0]}</FieldError>
-                    )}
-                  </FieldWrapper>
-                );
-              }}
-            </Field>
+        <RestaurantSearchField
+          fieldComponent={Field}
+          initialLabel={initialValues?.tenant?.name || ""}
+          disabled={isSubmitting}
+        />
+      </FormSection>
 
-            <Field
-              name="confirmPassword"
-              validators={{
-                onChange: ({ value, fieldApi }) =>
-                  validateField("confirmPassword", value, {
-                    password: fieldApi.form.getFieldValue("password"),
-                  }),
-              }}
-            >
-              {(field) => {
-                const hasError = field.state.meta.errors.length > 0;
-                return (
-                  <FieldWrapper data-invalid={hasError || undefined}>
-                    <FieldLabel
-                      htmlFor={field.name}
-                      className={fieldLabelClassName}
-                    >
-                      Confirm password
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      type="password"
-                      autoComplete="new-password"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={hasError || undefined}
-                      className={inputClassName}
-                    />
-                    {hasError && (
-                      <FieldError>{field.state.meta.errors[0]}</FieldError>
-                    )}
-                  </FieldWrapper>
-                );
-              }}
-            </Field>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Roles Card */}
-      <Card className={cardClassName}>
-        <CardHeader className="p-0 pb-1">
-          <CardTitle className={cardTitleClassName}>Roles</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0 space-y-4">
-          <Field
-            name="role"
-            validators={{
-              onChange: ({ value }) => validateField("role", value),
-            }}
-          >
-            {(field) => {
-              const hasError = field.state.meta.errors.length > 0;
-              return (
-                <FieldWrapper data-invalid={hasError || undefined}>
-                  <FieldLabel htmlFor="role" className={fieldLabelClassName}>
-                    Select role
-                  </FieldLabel>
-                  <Select
-                    value={field.state.value || ""}
-                    onValueChange={(val) => field.handleChange(val ?? "")}
-                  >
-                    <SelectTrigger
-                      id="role"
-                      aria-invalid={hasError || undefined}
-                      className="w-full h-9 rounded-md border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm shadow-none"
-                    >
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROLE_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {hasError && (
-                    <FieldError>{field.state.meta.errors[0]}</FieldError>
-                  )}
-                </FieldWrapper>
-              );
-            }}
-          </Field>
-
-          <Field
-            name="tenantId"
-            validators={{
-              onChange: ({ value }) => validateField("tenantId", value),
-            }}
-          >
-            {(field) => {
-              const hasError = field.state.meta.errors.length > 0;
-              return (
-                <FieldWrapper data-invalid={hasError || undefined}>
-                  <FieldLabel
-                    htmlFor={field.name}
-                    className={fieldLabelClassName}
-                  >
-                    Restaurant
-                  </FieldLabel>
-                  <Select
-                    value={field.state.value ? String(field.state.value) : ""}
-                    onValueChange={(val) => field.handleChange(val ?? "")}
-                  >
-                    <SelectTrigger
-                      id={field.name}
-                      aria-label="Select restaurant"
-                      aria-invalid={hasError || undefined}
-                      className="w-full h-9 rounded-md border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm shadow-none"
-                    >
-                      <SelectValue placeholder="Select restaurant" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {RESTAURANT_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {hasError && (
-                    <FieldError>{field.state.meta.errors[0]}</FieldError>
-                  )}
-                </FieldWrapper>
-              );
-            }}
-          </Field>
-        </CardContent>
-      </Card>
-
-      {/* Form Action Buttons */}
       <div className="flex items-center justify-end gap-3 pt-2">
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="h-9 px-4 text-sm font-normal text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 cursor-pointer"
+          className="px-4"
         >
           Cancel
         </Button>
         <Button
           type="submit"
+          variant="brand"
           disabled={isSubmitting}
-          className="h-9 px-4.5 bg-[#F65F42] hover:bg-[#e55337] text-white !text-white text-sm font-medium rounded-lg flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+          aria-busy={isSubmitting}
+          aria-label="Save"
+          className="pl-4 pr-4.5 min-w-22"
         >
-          <Save className="w-3.5 h-3.5 text-white !text-white" />
-          <span className="text-white !text-white">Save</span>
+          {isSubmitting ? (
+            <Loader2
+              aria-hidden="true"
+              strokeWidth={2}
+              className="w-3.5 h-3.5 animate-spin text-white !text-white"
+            />
+          ) : (
+            <Save aria-hidden="true" strokeWidth={2} className="w-3.5 h-3.5 text-white !text-white" />
+          )}
+          <span className="text-white !text-white">{isSubmitting ? "Saving..." : "Save"}</span>
         </Button>
       </div>
     </form>
@@ -439,34 +520,46 @@ export function UserDrawer({
   }, [open]);
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="right"
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       {trigger}
       <DrawerContent className="data-[swipe-axis=x]:sm:[--drawer-content-width:30rem] data-[swipe-axis=x]:md:[--drawer-content-width:32rem] max-w-[95vw] flex flex-col h-full max-h-screen">
-        <DrawerHeader className="px-6 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between">
-          <div>
-            <DrawerTitle className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-              Create User
-            </DrawerTitle>
-            <DrawerDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Fill in the user details below to create a new user account.
-            </DrawerDescription>
+        <DrawerHeader className="flex-row items-start justify-between gap-4 px-6 py-4.5 bg-white dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800 text-left">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-10 h-10 rounded-lg bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-1 ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300 flex items-center justify-center shrink-0 mt-0.5"
+            >
+              <UserPlus strokeWidth={1.75} className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <DrawerTitle className="text-base font-semibold tracking-tight text-balance text-neutral-950 dark:text-white">
+                Create User
+              </DrawerTitle>
+              <DrawerDescription className="text-xs text-pretty text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                Fill in the user details below to create a new user account.
+              </DrawerDescription>
+            </div>
           </div>
-          <DrawerClose className="rounded-md p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer">
-            <X className="w-4 h-4" />
+          <DrawerClose
+            aria-label="Close drawer"
+            className="relative w-8 h-8 rounded-lg bg-neutral-100/90 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 flex items-center justify-center shrink-0 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 cursor-pointer"
+          >
+            <X aria-hidden="true" strokeWidth={1.75} className="w-4 h-4" />
           </DrawerClose>
         </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-6 py-5 pb-16 bg-neutral-50/80 dark:bg-neutral-950/60">
           {error && (
             <div
               role="alert"
-              className="mb-4 p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium"
+              className="animate-field-error mb-4 p-3.5 rounded-xl bg-red-50/90 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/50 text-red-700 dark:text-red-300 text-sm font-medium text-pretty flex items-start gap-2.5 shadow-2xs"
             >
-              {error}
+              <AlertCircle
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className="w-4 h-4 text-red-500 shrink-0 mt-0.5"
+              />
+              <span>{error}</span>
             </div>
           )}
           <UserForm
@@ -477,8 +570,7 @@ export function UserDrawer({
                 await onSubmit?.(values);
                 onOpenChange?.(false);
               } catch {
-                // Failure is surfaced through the error prop; keep the drawer
-                // open with values intact instead of leaking the rejection.
+                // Keep drawer open with entered values when submit rejects
               }
             }}
             onCancel={() => onOpenChange?.(false)}
@@ -490,4 +582,3 @@ export function UserDrawer({
 }
 
 export default UserForm;
-

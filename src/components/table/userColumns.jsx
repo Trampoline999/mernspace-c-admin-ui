@@ -4,7 +4,7 @@ export const columns = [
     header: "ID",
     cell: ({ getValue }) => {
       const id = getValue();
-      return id;
+      return <span className="tabular-nums">{id}</span>;
     }
   },
   {
@@ -37,7 +37,8 @@ export const columns = [
       if (!val) return "-";
       try {
         const date = new Date(val);
-        return isNaN(date.getTime()) ? val : date.toLocaleDateString();
+        const formatted = isNaN(date.getTime()) ? val : date.toLocaleDateString();
+        return <span className="tabular-nums">{formatted}</span>;
       } catch {
         return val;
       }

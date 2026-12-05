@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import Users from "./Users";
 import { useAuthStore } from "@/store";
-import { createUser, getUsers } from "@/http/api";
+import { createUser, getTenants, getUsers } from "@/http/api";
 
 vi.mock("@/store", () => ({
   useAuthStore: vi.fn(),
@@ -14,6 +14,7 @@ vi.mock("@/store", () => ({
 
 vi.mock("@/http/api", () => ({
   getUsers: vi.fn(),
+  getTenants: vi.fn(),
   createUser: vi.fn(),
 }));
 
@@ -56,6 +57,16 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     getUsers.mockResolvedValue({
       data: {
         data: mockUsers,
+        total: 2,
+      },
+    });
+
+    getTenants.mockResolvedValue({
+      data: {
+        data: [
+          { id: 1, name: "Grand Palace Hotel", address: "MG Road" },
+          { id: 2, name: "Seaside Residency", address: "Marine Drive" },
+        ],
         total: 2,
       },
     });

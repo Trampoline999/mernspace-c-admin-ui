@@ -2,12 +2,17 @@ import React, { useState } from "react";
 import { useAuthStore } from "@/store";
 import Typography from "antd/es/typography/Typography";
 import { Briefcase, BarChart2 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
+
+const MotionSpan = motion.span;
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const HomePage = () => {
   const { user } = useAuthStore();
   const { Title } = Typography;
   const [selectedPeriod, setSelectedPeriod] = useState("M");
+  const shouldReduceMotion = useReducedMotion();
 
   const recentOrders = [
     {
@@ -59,7 +64,7 @@ const HomePage = () => {
 
   return (
     <div className="w-full">
-      <Title level={5} className="!mb-6 text-neutral-800 dark:text-neutral-100 font-semibold">
+      <Title level={5} className="!mb-6 text-balance text-neutral-800 dark:text-neutral-100 font-semibold">
         Welcome {user?.firstName}
       </Title>
 
@@ -70,43 +75,43 @@ const HomePage = () => {
           {/* Top Stat Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* Total Orders Card */}
-            <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-xs border border-neutral-100 dark:border-neutral-700/60">
+            <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)] transition-[box-shadow] duration-150 ease-[var(--ease-out)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                  <Briefcase className="w-5 h-5 fill-current" />
+                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <Briefcase aria-hidden="true" strokeWidth={1.75} className="w-5 h-5" />
                 </div>
                 <span className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                   Total orders
                 </span>
               </div>
-              <div className="mt-4 text-3xl font-bold text-neutral-900 dark:text-white tracking-tight">
+              <div className="mt-4 text-3xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                 28
               </div>
             </div>
 
             {/* Total Sale Card */}
-            <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-xs border border-neutral-100 dark:border-neutral-700/60">
+            <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)] transition-[box-shadow] duration-150 ease-[var(--ease-out)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
-                  <BarChart2 className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
+                  <BarChart2 aria-hidden="true" strokeWidth={1.75} className="w-5 h-5" />
                 </div>
                 <span className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                   Total sale
                 </span>
               </div>
-              <div className="mt-4 text-3xl font-bold text-neutral-900 dark:text-white tracking-tight">
+              <div className="mt-4 text-3xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                 ₹ 50 000
               </div>
             </div>
           </div>
 
           {/* Sales Chart Card */}
-          <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-xs border border-neutral-100 dark:border-neutral-700/60">
+          <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)]">
             {/* Card Header */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
-                  <BarChart2 className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
+                  <BarChart2 aria-hidden="true" strokeWidth={2} className="w-5 h-5" />
                 </div>
                 <span className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
                   Sales
@@ -114,7 +119,7 @@ const HomePage = () => {
               </div>
 
               {/* Time Period Filter Pills */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-neutral-100 dark:bg-neutral-700/60 p-1 rounded-full">
                 {["W", "M", "Y"].map((period) => {
                   const isActive = selectedPeriod === period;
                   return (
@@ -122,13 +127,23 @@ const HomePage = () => {
                       key={period}
                       type="button"
                       onClick={() => setSelectedPeriod(period)}
-                      className={`w-8 h-8 rounded-full text-xs font-semibold flex items-center justify-center cursor-pointer transition-[transform,background-color,color] duration-150 active:scale-95 ${
+                      className={`relative w-8 h-8 rounded-full text-xs font-semibold flex items-center justify-center cursor-pointer transition-[transform,color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:-inset-[3px] select-none ${
                         isActive
-                          ? "bg-[#F65F42] text-white shadow-xs"
-                          : "bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-600"
+                          ? "text-white"
+                          : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
                       }`}
                     >
-                      {period}
+                      {isActive && (
+                        <MotionSpan
+                          layoutId="sales-period-pill"
+                          transition={{
+                            duration: shouldReduceMotion ? 0.15 : 0.2,
+                            ease: EASE_OUT,
+                          }}
+                          className="absolute inset-0 rounded-full border border-[#DC4A2E] bg-gradient-to-b from-[#FF755A] to-[#F65F42] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1px_1px_rgba(0,0,0,0.16),0_1px_4px_rgba(246,95,66,0.28)]"
+                        />
+                      )}
+                      <span className="relative z-10">{period}</span>
                     </button>
                   );
                 })}
@@ -271,12 +286,12 @@ const HomePage = () => {
         </div>
 
         {/* Right Column: Recent Orders Card */}
-        <div className="lg:col-span-5 bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-xs border border-neutral-100 dark:border-neutral-700/60 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)] flex flex-col justify-between">
           <div>
             {/* Header */}
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-rose-100/70 dark:bg-rose-950/50 flex items-center justify-center text-[#F65F42] dark:text-rose-400">
-                <Briefcase className="w-5 h-5 fill-current" />
+              <div className="w-10 h-10 rounded-lg bg-rose-100/70 dark:bg-rose-950/50 flex items-center justify-center text-[#F65F42] dark:text-rose-400">
+                <Briefcase aria-hidden="true" strokeWidth={2} className="w-5 h-5" />
               </div>
               <span className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
                 Recent orders
@@ -288,21 +303,21 @@ const HomePage = () => {
               {recentOrders.map((order, idx) => (
                 <div
                   key={idx}
-                  className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+                  className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4 rounded-lg px-2 -mx-2 transition-[background-color] duration-150 ease-[var(--ease-out)] hover:bg-neutral-50/80 dark:hover:bg-neutral-700/30"
                 >
                   {/* Customer Info */}
                   <div>
                     <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 m-0">
                       {order.name}
                     </h4>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400 m-0 mt-0.5">
+                    <p className="text-xs text-pretty text-neutral-500 dark:text-neutral-400 m-0 mt-0.5">
                       {order.address}
                     </p>
                   </div>
 
                   {/* Price & Status */}
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
+                    <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100 whitespace-nowrap tabular-nums">
                       {order.amount}
                     </span>
                     <span
@@ -320,7 +335,7 @@ const HomePage = () => {
           <div className="mt-8 pt-2">
             <Link
               to="/orders"
-              className="inline-block text-sm font-bold text-neutral-900 dark:text-neutral-100 border-b-2 border-[#F65F42] pb-0.5 hover:text-[#F65F42] transition-colors active:scale-[0.98]"
+              className="inline-block text-sm font-bold text-neutral-900 dark:text-neutral-100 border-b-2 border-[#F65F42] pb-0.5 hover:text-[#F65F42] transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
             >
               See all orders
             </Link>

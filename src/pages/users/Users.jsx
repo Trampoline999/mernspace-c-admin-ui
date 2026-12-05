@@ -130,17 +130,17 @@ const Users = () => {
 
       {/* Page Heading */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+        <h1 className="text-2xl font-bold tracking-tight text-balance text-neutral-900 dark:text-neutral-100">
           Users
         </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+        <p className="text-sm text-pretty text-neutral-500 dark:text-neutral-400 mt-1">
           Manage and view all registered users across the platform.
         </p>
       </div>
 
       {/* Error state */}
       {isError && (
-        <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium">
+        <div className="animate-field-error p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium text-pretty">
           {error?.response?.data?.message ||
             error?.message ||
             "Failed to load users."}
@@ -150,25 +150,26 @@ const Users = () => {
       {/* Main Content Area */}
       <div className="space-y-4">
         {/* Top Filter & Action Toolbar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-3 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/80 dark:border-neutral-800 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 bg-white dark:bg-neutral-900 rounded-xl shadow-[var(--shadow-border)]">
           <UserFilters filters={filters} onFilterChange={handleFilterChange} />
 
           {/* Right Action: Create User Drawer Trigger */}
           <Button
             type="button"
+            variant="brand"
             onClick={() => setIsDrawerOpen(true)}
-            className="h-9 px-4 bg-[#F65F42] hover:bg-[#e55337] text-white !text-white rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
+            className="pl-3.5 pr-4 shrink-0"
           >
-            <Plus className="w-4 h-4 text-white !text-white" />
+            <Plus aria-hidden="true" strokeWidth={2} className="w-4 h-4 text-white !text-white" />
             <span className="text-white !text-white">Create users</span>
           </Button>
         </div>
 
         {/* Table Data */}
         <div
-          className={
-            isPlaceholderData ? "opacity-60 transition-opacity" : ""
-          }
+          className={`transition-opacity duration-200 ease-[var(--ease-out)] ${
+            isPlaceholderData ? "opacity-60" : "opacity-100"
+          }`}
         >
           <DataTable
             columns={columns}
