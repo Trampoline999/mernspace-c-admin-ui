@@ -58,7 +58,7 @@ export default function Header() {
     },
     {
       key: "logout",
-      icon: <LogOut className="w-4 h-4 text-red-500" />,
+      icon: <LogOut strokeWidth={2.15} className="w-4 h-4 text-red-500" />,
       label: <span className="text-red-500 font-medium">Log out</span>,
       danger: true,
     },
@@ -90,7 +90,7 @@ export default function Header() {
           className="relative size-10 rounded-full text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] cursor-pointer border-0 bg-transparent flex items-center justify-center select-none"
           aria-label="Notifications"
         >
-          <Bell aria-hidden="true" strokeWidth={1.75} className="w-5 h-5 text-neutral-600 dark:text-neutral-300" />
+          <Bell aria-hidden="true" strokeWidth={2.15} className="w-5 h-5 text-neutral-600 dark:text-neutral-300" />
         </button>
 
         {/* User profile icon and dropdown */}
@@ -108,7 +108,7 @@ export default function Header() {
               alt={displayName}
               className="w-7 h-7 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 shrink-0"
             />
-            <ChevronDown aria-hidden="true" strokeWidth={1.75} className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0" />
+            <ChevronDown aria-hidden="true" strokeWidth={2.2} className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0" />
           </div>
         </Dropdown>
       </div>

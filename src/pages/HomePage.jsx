@@ -78,7 +78,7 @@ const HomePage = () => {
             <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)] transition-[box-shadow] duration-150 ease-[var(--ease-out)]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                  <Briefcase aria-hidden="true" strokeWidth={1.75} className="w-5 h-5" />
+                  <Briefcase aria-hidden="true" strokeWidth={2.15} className="w-5 h-5" />
                 </div>
                 <span className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                   Total orders
@@ -93,7 +93,7 @@ const HomePage = () => {
             <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)] transition-[box-shadow] duration-150 ease-[var(--ease-out)]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
-                  <BarChart2 aria-hidden="true" strokeWidth={1.75} className="w-5 h-5" />
+                  <BarChart2 aria-hidden="true" strokeWidth={2.2} className="w-5 h-5" />
                 </div>
                 <span className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                   Total sale
@@ -111,7 +111,7 @@ const HomePage = () => {
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-950/50 flex items-center justify-center text-sky-500 dark:text-sky-400">
-                  <BarChart2 aria-hidden="true" strokeWidth={2} className="w-5 h-5" />
+                  <BarChart2 aria-hidden="true" strokeWidth={2.2} className="w-5 h-5" />
                 </div>
                 <span className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
                   Sales
@@ -291,7 +291,7 @@ const HomePage = () => {
             {/* Header */}
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-rose-100/70 dark:bg-rose-950/50 flex items-center justify-center text-[#F65F42] dark:text-rose-400">
-                <Briefcase aria-hidden="true" strokeWidth={2} className="w-5 h-5" />
+                <Briefcase aria-hidden="true" strokeWidth={2.15} className="w-5 h-5" />
               </div>
               <span className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
                 Recent orders

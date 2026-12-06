@@ -70,7 +70,7 @@ export function TenantForm({
             aria-hidden="true"
             className="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-1 ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300 flex items-center justify-center shrink-0"
           >
-            <Store strokeWidth={1.75} className="w-3.5 h-3.5" />
+            <Store strokeWidth={2.15} className="w-4 h-4" />
           </span>
           <CardTitle className={cardTitleClassName}>Restaurant details</CardTitle>
         </CardHeader>
@@ -164,7 +164,7 @@ export function TenantForm({
           disabled={isSubmitting}
           className="pl-4 pr-4.5"
         >
-          <Save aria-hidden="true" strokeWidth={2} className="w-3.5 h-3.5 text-white !text-white" />
+          <Save aria-hidden="true" strokeWidth={2.2} className="w-3.5 h-3.5 text-white !text-white" />
           <span className="text-white !text-white">Save</span>
         </Button>
       </div>
@@ -202,7 +202,7 @@ export function TenantDrawer({
               aria-hidden="true"
               className="w-10 h-10 rounded-lg bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-1 ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300 flex items-center justify-center shrink-0 mt-0.5"
             >
-              <Store strokeWidth={1.75} className="w-5 h-5" />
+              <Store strokeWidth={2.15} className="w-5 h-5" />
             </span>
             <div className="min-w-0">
               <DrawerTitle className="text-base font-semibold tracking-tight text-balance text-neutral-950 dark:text-white">
@@ -217,7 +217,7 @@ export function TenantDrawer({
             aria-label="Close drawer"
             className="relative w-8 h-8 rounded-lg bg-neutral-100/90 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 flex items-center justify-center shrink-0 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 cursor-pointer"
           >
-            <X aria-hidden="true" strokeWidth={1.75} className="w-4 h-4" />
+            <X aria-hidden="true" strokeWidth={2.2} className="w-4 h-4" />
           </DrawerClose>
         </DrawerHeader>
 

@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')).render(
         token: {
           colorPrimary: '#f65f42',
           colorLink: '#f65f42',
-          fontFamily: "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+          fontFamily: "'Allo', -apple-system, BlinkMacSystemFont, sans-serif",
         }
       }}>
         <RouterProvider router={router} />

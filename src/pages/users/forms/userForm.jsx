@@ -150,7 +150,7 @@ function RestaurantSearchField({ fieldComponent, initialLabel = "", disabled = f
   const restaurants = useMemo(() => {
     const query = debouncedSearch.trim().toLowerCase();
     if (!query) return fetched;
-    return fetched.filter((item) =>
+    return fetched.filter((item) => 
       String(item.name || item.label || "").toLowerCase().includes(query)
     );
   }, [fetched, debouncedSearch]);
@@ -187,7 +187,7 @@ function RestaurantSearchField({ fieldComponent, initialLabel = "", disabled = f
               <div className="relative">
                 <Search
                   aria-hidden="true"
-                  strokeWidth={1.75}
+                  strokeWidth={2.2}
                   className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
                 <Input
@@ -225,7 +225,7 @@ function RestaurantSearchField({ fieldComponent, initialLabel = "", disabled = f
                       {iconKey === "loading" ? (
                         <Loader2
                           aria-hidden="true"
-                          strokeWidth={1.75}
+                          strokeWidth={2.2}
                           className="w-4 h-4 animate-spin text-neutral-500 pointer-events-none"
                         />
                       ) : iconKey === "clear" ? (
@@ -241,12 +241,12 @@ function RestaurantSearchField({ fieldComponent, initialLabel = "", disabled = f
                           }}
                           className="relative w-5 h-5 rounded-full bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-neutral-600 dark:text-neutral-200 flex items-center justify-center transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:-inset-2 cursor-pointer"
                         >
-                          <X aria-hidden="true" strokeWidth={2} className="w-3 h-3" />
+                          <X aria-hidden="true" strokeWidth={2.25} className="w-3 h-3" />
                         </button>
                       ) : (
                         <ChevronsUpDown
                           aria-hidden="true"
-                          strokeWidth={1.75}
+                          strokeWidth={2.2}
                           className="w-4 h-4 opacity-60 pointer-events-none"
                         />
                       )}
@@ -360,7 +360,7 @@ export function UserForm({
     >
       <FormSection
         title="Basic info"
-        icon={<User strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        icon={<User strokeWidth={2.15} className="w-4 h-4" />}
         iconTone="bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -388,7 +388,7 @@ export function UserForm({
 
       <FormSection
         title="Security info"
-        icon={<ShieldCheck strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        icon={<ShieldCheck strokeWidth={2.15} className="w-4 h-4" />}
         iconTone="bg-gradient-to-br from-sky-50 to-blue-100/80 text-sky-600 ring-sky-500/12 dark:from-sky-950/60 dark:to-blue-950/50 dark:text-sky-300"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -419,7 +419,7 @@ export function UserForm({
 
       <FormSection
         title="Roles"
-        icon={<Store strokeWidth={1.75} className="w-3.5 h-3.5" />}
+        icon={<Store strokeWidth={2.15} className="w-4 h-4" />}
         iconTone="bg-gradient-to-br from-emerald-50 to-teal-100/80 text-emerald-600 ring-emerald-500/12 dark:from-emerald-950/60 dark:to-teal-950/50 dark:text-emerald-300"
       >
         <Field
@@ -488,11 +488,11 @@ export function UserForm({
           {isSubmitting ? (
             <Loader2
               aria-hidden="true"
-              strokeWidth={2}
+              strokeWidth={2.25}
               className="w-3.5 h-3.5 animate-spin text-white !text-white"
             />
           ) : (
-            <Save aria-hidden="true" strokeWidth={2} className="w-3.5 h-3.5 text-white !text-white" />
+            <Save aria-hidden="true" strokeWidth={2.2} className="w-3.5 h-3.5 text-white !text-white" />
           )}
           <span className="text-white !text-white">{isSubmitting ? "Saving..." : "Save"}</span>
         </Button>
@@ -529,7 +529,7 @@ export function UserDrawer({
               aria-hidden="true"
               className="w-10 h-10 rounded-lg bg-gradient-to-br from-rose-50 to-orange-100/80 text-[#F65F42] ring-1 ring-[#F65F42]/12 dark:from-rose-950/60 dark:to-orange-950/50 dark:text-orange-300 flex items-center justify-center shrink-0 mt-0.5"
             >
-              <UserPlus strokeWidth={1.75} className="w-5 h-5" />
+              <UserPlus strokeWidth={2.15} className="w-5 h-5" />
             </span>
             <div className="min-w-0">
               <DrawerTitle className="text-base font-semibold tracking-tight text-balance text-neutral-950 dark:text-white">
@@ -544,7 +544,7 @@ export function UserDrawer({
             aria-label="Close drawer"
             className="relative w-8 h-8 rounded-lg bg-neutral-100/90 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 flex items-center justify-center shrink-0 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 cursor-pointer"
           >
-            <X aria-hidden="true" strokeWidth={1.75} className="w-4 h-4" />
+            <X aria-hidden="true" strokeWidth={2.2} className="w-4 h-4" />
           </DrawerClose>
         </DrawerHeader>
 
@@ -556,7 +556,7 @@ export function UserDrawer({
             >
               <AlertCircle
                 aria-hidden="true"
-                strokeWidth={1.75}
+                strokeWidth={2.15}
                 className="w-4 h-4 text-red-500 shrink-0 mt-0.5"
               />
               <span>{error}</span>

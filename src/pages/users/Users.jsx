@@ -160,7 +160,7 @@ const Users = () => {
             onClick={() => setIsDrawerOpen(true)}
             className="pl-3.5 pr-4 shrink-0"
           >
-            <Plus aria-hidden="true" strokeWidth={2} className="w-4 h-4 text-white !text-white" />
+            <Plus aria-hidden="true" strokeWidth={2.25} className="w-4 h-4 text-white !text-white" />
             <span className="text-white !text-white">Create users</span>
           </Button>
         </div>

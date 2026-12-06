@@ -26,7 +26,10 @@ function TableHeader({
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn(
+        "bg-neutral-50/90 dark:bg-neutral-800/60 [&_tr]:border-b [&_tr]:border-neutral-200/80 dark:[&_tr]:border-neutral-800 [&_tr]:hover:bg-transparent",
+        className
+      )}
       {...props}
     />
   )
@@ -69,7 +72,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-[background-color] duration-150 ease-[var(--ease-out)] hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b border-neutral-100 dark:border-neutral-800/80 transition-[background-color] duration-150 ease-[var(--ease-out)] hover:bg-neutral-100/75 dark:hover:bg-neutral-800/60 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         className
       )}
       {...props}
@@ -85,7 +88,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-4 first:pl-6 last:pr-6 text-left align-middle font-mono text-xs font-semibold uppercase tracking-wider whitespace-nowrap text-neutral-500 dark:text-neutral-400 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -101,7 +104,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "py-2.5 px-4 first:pl-6 last:pr-6 align-middle text-sm text-neutral-700 dark:text-neutral-200 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

@@ -2,7 +2,7 @@
 import { cn } from "@/lib/utils";
 import React, { useState, createContext, useContext } from "react";
 import { AnimatePresence, motion as Motion, useReducedMotion } from "motion/react";
-import { IconMenu2, IconX } from "@tabler/icons-react";
+import { Menu, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 // Emil Kowalski easing tokens
@@ -75,6 +75,7 @@ export const DesktopSidebar = ({
           "h-full py-4 px-2.5 hidden md:flex md:flex-col bg-neutral-100 dark:bg-neutral-800 shrink-0 overflow-x-hidden border-r border-neutral-200 dark:border-neutral-800 relative z-20",
           className
         )}
+        initial={false}
         animate={{
           width: open ? "240px" : "60px",
         }}
@@ -104,8 +105,9 @@ export const MobileSidebar = ({
         )}
         {...props}>
         <div className="flex justify-end z-20 w-full">
-          <IconMenu2
-            className="text-neutral-800 dark:text-neutral-200 cursor-pointer"
+          <Menu
+            strokeWidth={2.2}
+            className="w-5 h-5 text-neutral-800 dark:text-neutral-200 cursor-pointer"
             onClick={() => setOpen(!open)} />
         </div>
         <AnimatePresence initial={false}>
@@ -137,7 +139,7 @@ export const MobileSidebar = ({
               <div
                 className="absolute right-10 top-10 z-50 text-neutral-800 dark:text-neutral-200 cursor-pointer"
                 onClick={() => setOpen(!open)}>
-                <IconX />
+                <X strokeWidth={2.2} className="w-5 h-5" />
               </div>
               {children}
             </Motion.div>
@@ -175,6 +177,7 @@ export const SidebarLink = ({
         {link.icon}
       </span>
       <Motion.span
+        initial={false}
         animate={{
           opacity: animate ? (open ? 1 : 0) : 1,
           x: shouldReduceMotion || !animate ? 0 : open ? 0 : -4,

@@ -112,7 +112,7 @@ export const Tenants = () => {
           <div className="flex items-center gap-3 flex-wrap flex-1">
             {/* Search Input */}
             <div className="relative w-full sm:w-64 md:w-72">
-              <Search aria-hidden="true" strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+              <Search aria-hidden="true" strokeWidth={2.15} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
               <Input
                 type="text"
                 placeholder="Search..."
@@ -146,7 +146,7 @@ export const Tenants = () => {
             onClick={() => setIsDrawerOpen(true)}
             className="pl-3.5 pr-4 shrink-0"
           >
-            <Plus aria-hidden="true" strokeWidth={2} className="w-4 h-4 text-white !text-white" />
+            <Plus aria-hidden="true" strokeWidth={2.25} className="w-4 h-4 text-white !text-white" />
             <span className="text-white !text-white">Create restaurant</span>
           </Button>
         </div>

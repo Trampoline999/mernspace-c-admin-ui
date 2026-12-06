@@ -84,7 +84,7 @@ const LoginPage = () => {
                   justifyContent: "center",
                 }}
               >
-                <Lock className="w-4 h-4 inline-block" /> Sign in
+                <Lock strokeWidth={2.15} className="w-4 h-4 inline-block" /> Sign in
               </Space>
             }
             variant="borderless"
@@ -118,7 +118,7 @@ const LoginPage = () => {
                 ]}
               >
                 <Input
-                  prefix={<User className="w-4 h-4 text-neutral-400" />}
+                  prefix={<User strokeWidth={2.15} className="w-4 h-4 text-neutral-400" />}
                   type={"text"}
                   placeholder="username"
                 />
@@ -131,7 +131,7 @@ const LoginPage = () => {
                 ]}
               >
                 <Input.Password
-                  prefix={<Lock className="w-4 h-4 text-neutral-400" />}
+                  prefix={<Lock strokeWidth={2.15} className="w-4 h-4 text-neutral-400" />}
                   type={"password"}
                   placeholder="password"
                 />

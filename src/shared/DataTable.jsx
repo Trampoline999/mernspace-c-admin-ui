@@ -124,10 +124,15 @@ export function DataTable({
               </TableCell>
             </TableRow>
           ) : table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row) => (
+            table.getRowModel().rows.map((row, idx) => (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                className={
+                  idx % 2 === 1
+                    ? "bg-neutral-50/75 dark:bg-neutral-800/30"
+                    : "bg-white dark:bg-neutral-900"
+                }
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
@@ -178,7 +183,7 @@ export function DataTable({
               className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
               aria-label="Previous page"
             >
-              <ChevronLeftIcon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+              <ChevronLeftIcon aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
             </button>
 
             {pageItems.map((item, idx) => {
@@ -217,7 +222,7 @@ export function DataTable({
               className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
               aria-label="Next page"
             >
-              <ChevronRightIcon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+              <ChevronRightIcon aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
             </button>
           </div>
         </div>
