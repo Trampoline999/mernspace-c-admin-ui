@@ -48,7 +48,7 @@ const Users = () => {
 
   const [filters, setFilters] = useState({
     search: '',
-    role: 'all',
+    role: 'All roles',
   })
 
   const handleFilterChange = (newFilters) => {
@@ -70,13 +70,17 @@ const Users = () => {
   } = useQuery({
     queryKey: ["users", { currentPage, perPage, search: debounceSearch, role: filters.role }],
     queryFn: async () => {
-      const queryString = new URLSearchParams({
+      const params = new URLSearchParams({
         currentPage: String(currentPage),
         perPage: String(perPage),
-        search: String(debounceSearch),
-        role: String(filters.role),
-      }).toString();
-      const response = await getUsers(queryString);
+      });
+      if (debounceSearch.trim()) {
+        params.set("search", debounceSearch.trim());
+      }
+      if (filters.role && filters.role !== "all" && filters.role !== "All Roles") {
+        params.set("role", filters.role);
+      }
+      const response = await getUsers(params.toString());
       return response.data;
     },
     placeholderData: keepPreviousData,
@@ -97,8 +101,8 @@ const Users = () => {
     onError: (mutationError) => {
       setCreateError(
         mutationError?.response?.data?.message ||
-          mutationError?.message ||
-          "Failed to create user."
+        mutationError?.message ||
+        "Failed to create user."
       );
     },
   });
@@ -167,9 +171,8 @@ const Users = () => {
 
         {/* Table Data */}
         <div
-          className={`transition-opacity duration-200 ease-[var(--ease-out)] ${
-            isPlaceholderData ? "opacity-60" : "opacity-100"
-          }`}
+          className={`transition-opacity duration-200 ease-[var(--ease-out)] ${isPlaceholderData ? "opacity-60" : "opacity-100"
+            }`}
         >
           <DataTable
             columns={columns}

@@ -135,7 +135,7 @@ export function DataTable({
                 }
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <TableCell key={cell.id}>   
                     <FlexRender cell={cell} />
                   </TableCell>
                 ))}

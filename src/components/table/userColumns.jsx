@@ -53,12 +53,15 @@ export const columns = [
     },
   },
   {
-    id: "Resturant",
-    accessorFn: (row) => row.createdAt || row["created at"] || "",
-    header: "resturant",
+    id: "restaurant",
+    accessorFn: (row) => row.tenant?.name || row.restaurant?.name || "",
+    header: "Restaurant",
     cell: ({ getValue }) => {
-      const val = getValue();
-      return <span className="text-neutral-600 dark:text-neutral-400">{val}</span>;
+      const name = getValue();
+      if (!name) {
+        return <span className="text-neutral-400 dark:text-neutral-500">-</span>;
+      }
+      return <span className="text-neutral-600 dark:text-neutral-400">{name}</span>;
     },
   },
 ];

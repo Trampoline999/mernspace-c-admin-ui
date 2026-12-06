@@ -34,6 +34,7 @@ const mockUsers = [
     role: "manager",
     email: "jane@example.com",
     createdAt: "2024-01-02T00:00:00.000Z",
+    tenant: { id: 2, name: "Seaside Residency" },
   },
 ];
 
@@ -112,7 +113,12 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     await waitFor(() => {
       expect(screen.getByText("John Doe")).toBeInTheDocument();
       expect(screen.getByText("Jane Smith")).toBeInTheDocument();
+      expect(screen.getByText("Seaside Residency")).toBeInTheDocument();
+      expect(screen.getByText("-")).toBeInTheDocument();
     });
+
+    // Initial query should not send role="all" or "All Roles"
+    expect(getUsers).toHaveBeenCalledWith("currentPage=1&perPage=10");
   });
 
   const fillUserForm = () => {

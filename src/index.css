@@ -114,7 +114,8 @@
 /* Ensure global font overrides any 3rd party reset (e.g. antd reset.css) */
 body, html, #root, button, input, optgroup, select, textarea {
   font-family: 'Allo', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-feature-settings: "ss02" 1;
+  font-weight: 500;
+  font-feature-settings: "ss00" 1;
 }
 
 @keyframes field-error-in {

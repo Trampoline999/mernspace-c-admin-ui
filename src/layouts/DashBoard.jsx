@@ -1,10 +1,11 @@
 import { useAuthStore } from '../store.js';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import AppSidebar from '@/shared/AppSidebar.jsx';
 import Header from '@/shared/Header.jsx';
 
 const DashBoard = () => {
 
+  
   const { user } = useAuthStore();
   if (user === null) {
     return <Navigate to="/auth/login" replace={true} />;

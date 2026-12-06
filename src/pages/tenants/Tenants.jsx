@@ -109,16 +109,16 @@ export const Tenants = () => {
         {/* Top Filter & Action Toolbar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 bg-white dark:bg-neutral-900 rounded-xl shadow-[var(--shadow-border)]">
           {/* Left Filter Controls */}
-          <div className="flex items-center gap-3 flex-wrap flex-1">
+          <div className="flex items-center gap-2.5 flex-wrap flex-1">
             {/* Search Input */}
             <div className="relative w-full sm:w-64 md:w-72">
-              <Search aria-hidden="true" strokeWidth={2.15} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+              <Search aria-hidden="true" strokeWidth={2.15} className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
               <Input
                 type="text"
                 placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 h-9 bg-neutral-100/90 dark:bg-neutral-800/90 border-0 rounded-lg text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus-visible:ring-1 focus-visible:ring-neutral-300 shadow-none"
+                className="pl-9.5 pr-4 h-9 bg-neutral-100/90 dark:bg-neutral-800/90 border-0 rounded-full text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus-visible:ring-1 focus-visible:ring-neutral-300 shadow-none"
               />
             </div>
 
@@ -126,12 +126,12 @@ export const Tenants = () => {
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger
                 aria-label="Filter by status"
-                className="h-9 min-w-[120px] bg-neutral-100/90 dark:bg-neutral-800/90 border-0 rounded-lg text-sm text-neutral-700 dark:text-neutral-300 font-normal shadow-none"
+                className="h-9 min-w-[120px] bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-700/80 rounded-xl px-3.5 text-sm font-medium text-neutral-900 dark:text-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-neutral-50 dark:hover:bg-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-600"
               >
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder="All status" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
+              <SelectContent align="start">
+                <SelectItem value="all">All status</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="inactive">Inactive</SelectItem>
                 <SelectItem value="suspended">Suspended</SelectItem>
