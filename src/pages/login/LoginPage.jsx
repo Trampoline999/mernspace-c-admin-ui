@@ -3,13 +3,13 @@ import {
   Layout,
   Space,
   Card,
-  Button,
   Checkbox,
   Form,
   Input,
   Flex,
   Alert,
 } from "antd";
+import { Button } from "@/components/ui/button";
 import { Lock, User } from "lucide-react";
 import logo from "../../assets/MernSpaceAdminLogo.svg";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -148,13 +148,14 @@ const LoginPage = () => {
 
               <Form.Item label={null}>
                 <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ width: "100%" }}
-                  loading={isPending}
-                  className="!h-9 !rounded-lg !font-medium !border-[#DC4A2E] !bg-gradient-to-b !from-[#FF755A] !to-[#F65F42] !text-white !shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1.5px_1px_rgba(0,0,0,0.16),0_2px_6px_-1px_rgba(246,95,66,0.32)] hover:!from-[#FF8168] hover:!to-[#EA5437] active:scale-[0.96] transition-[transform,filter] duration-150 ease-[var(--ease-out)]"
+                  type="submit"
+                  variant="primary"
+                  size="medium"
+                  disabled={isPending}
+                  aria-busy={isPending}
+                  className="w-full"
                 >
-                  login
+                  {isPending ? "Signing in..." : "login"}
                 </Button>
               </Form.Item>
             </Form>

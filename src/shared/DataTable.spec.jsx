@@ -89,10 +89,22 @@ describe("DataTable component", () => {
       role: "customer",
     }));
 
-    render(<DataTable columns={sampleColumns} data={twentyFiveUsers} initialPageSize={10} />);
+    render(
+      <DataTable
+        columns={sampleColumns}
+        data={twentyFiveUsers}
+        initialPageSize={10}
+        toolbar={<span>Toolbar</span>}
+      />
+    );
 
-    // First page should show 10 items
-    expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 1 to 10 of 25 users");
+    // Total Results header and first page should show 10 items
+    expect(screen.getByText("Total Results")).toBeInTheDocument();
+    expect(screen.getByText("25 users")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to page 1" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
     expect(screen.getByText("User1")).toBeInTheDocument();
     expect(screen.getByText("User10")).toBeInTheDocument();
     expect(screen.queryByText("User11")).not.toBeInTheDocument();
@@ -102,7 +114,10 @@ describe("DataTable component", () => {
     fireEvent.click(nextBtn);
 
     // Second page should show next 10 items
-    expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 11 to 20 of 25 users");
+    expect(screen.getByRole("button", { name: "Go to page 2" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
     expect(screen.queryByText("User1")).not.toBeInTheDocument();
     expect(screen.getByText("User11")).toBeInTheDocument();
     expect(screen.getByText("User20")).toBeInTheDocument();
@@ -129,8 +144,9 @@ describe("DataTable component", () => {
       />
     );
 
-    expect(screen.getByText(/Showing/)).toHaveTextContent(
-      "Showing 11 to 20 of 25 users"
+    expect(screen.getByRole("button", { name: "Go to page 2" })).toHaveAttribute(
+      "aria-current",
+      "page"
     );
     expect(screen.getByText("ServerUser11")).toBeInTheDocument();
     expect(screen.getByText("ServerUser20")).toBeInTheDocument();

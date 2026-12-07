@@ -1,3 +1,3 @@
-export * from "./userColumns";
-export * from "./data-table-features";
+export { columns as userColumns } from "./userColumns";
+export { columns as tenantColumns } from "./tenantColumn";
 export { DataTable, default } from "../../shared/DataTable";

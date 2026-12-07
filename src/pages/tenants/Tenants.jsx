@@ -106,58 +106,15 @@ export const Tenants = () => {
 
       {/* Main Content Area */}
       <div className="space-y-4">
-        {/* Top Filter & Action Toolbar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 bg-white dark:bg-neutral-900 rounded-xl shadow-[var(--shadow-border)]">
-          {/* Left Filter Controls */}
-          <div className="flex items-center gap-2.5 flex-wrap flex-1">
-            {/* Search Input */}
-            <div className="relative w-full sm:w-64 md:w-72">
-              <Search aria-hidden="true" strokeWidth={2.15} className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
-              <Input
-                type="text"
-                placeholder="Search..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9.5 pr-4 h-9 bg-neutral-100/90 dark:bg-neutral-800/90 border-0 rounded-full text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus-visible:ring-1 focus-visible:ring-neutral-300 shadow-none"
-              />
-            </div>
-
-            {/* Status Select Filter (Static UI) */}
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger
-                aria-label="Filter by status"
-                className="h-9 min-w-[120px] bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-700/80 rounded-xl px-3.5 text-sm font-medium text-neutral-900 dark:text-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-neutral-50 dark:hover:bg-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-600"
-              >
-                <SelectValue placeholder="All status" />
-              </SelectTrigger>
-              <SelectContent align="start">
-                <SelectItem value="all">All status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Right Action: Create Restaurant Drawer Trigger */}
-          <Button
-            type="button"
-            variant="brand"
-            onClick={() => setIsDrawerOpen(true)}
-            className="pl-3.5 pr-4 shrink-0"
-          >
-            <Plus aria-hidden="true" strokeWidth={2.25} className="w-4 h-4 text-white !text-white" />
-            <span className="text-white !text-white">Create restaurant</span>
-          </Button>
-        </div>
-
-        {/* Table Data */}
+        {/* Table Data inside unified BoardUI card */}
         <div
           className={`transition-opacity duration-200 ease-[var(--ease-out)] ${
             isPlaceholderData ? "opacity-60" : "opacity-100"
           }`}
         >
           <DataTable
+            ariaLabel="Restaurants"
+            itemLabel="restaurants"
             columns={columns}
             data={tenants}
             isLoading={isLoading}
@@ -165,6 +122,49 @@ export const Tenants = () => {
             totalCount={totalTenants}
             pagination={pagination}
             onPaginationChange={setPagination}
+            toolbar={
+              <>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger
+                      size="sm"
+                      aria-label="Filter by status"
+                      className="min-w-[108px] px-2.5 text-[13px]"
+                    >
+                      <SelectValue placeholder="All status" />
+                    </SelectTrigger>
+                    <SelectContent align="start">
+                      <SelectItem value="all">All status</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="suspended">Suspended</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <div className="relative w-full sm:w-52 md:w-56">
+                    <Search aria-hidden="true" strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400 pointer-events-none" />
+                    <Input
+                      type="text"
+                      placeholder="Search..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="h-8 pl-8 pr-3.5 rounded-full text-[13px]"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="small"
+                  leadingIcon={Plus}
+                  onClick={() => setIsDrawerOpen(true)}
+                  className="px-2.5 shrink-0"
+                >
+                  Create restaurant
+                </Button>
+              </>
+            }
           />
         </div>
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -11,19 +11,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { columns } from "@/components/table/userColumns";
+import { getUserColumns } from "@/components/table/userColumns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { DataTable } from "@/shared/DataTable";
 import { useAuthStore } from "@/store";
-import { createUser, getUsers } from "@/http/api";
+import { createUser, getUsers, updateUser } from "@/http/api";
 import { UserDrawer } from "./forms/userForm";
 import { UserFilters } from "./UserFilters";
 import useDebounce from "@/hooks/useDebounce.js";
@@ -40,15 +32,16 @@ const Users = () => {
   });
 
 
-  // Drawer state for Create User
+  // Drawer state for creating and editing users
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   const currentPage = pagination.pageIndex + 1;
   const perPage = pagination.pageSize;
 
   const [filters, setFilters] = useState({
     search: '',
-    role: 'All roles',
+    role: 'all',
   })
 
   const handleFilterChange = (newFilters) => {
@@ -77,7 +70,8 @@ const Users = () => {
       if (debounceSearch.trim()) {
         params.set("search", debounceSearch.trim());
       }
-      if (filters.role && filters.role !== "all" && filters.role !== "All Roles") {
+      const normalizedRole = filters.role?.trim().toLowerCase();
+      if (normalizedRole && normalizedRole !== "all" && normalizedRole !== "all roles") {
         params.set("role", filters.role);
       }
       const response = await getUsers(params.toString());
@@ -88,24 +82,43 @@ const Users = () => {
   });
 
   const queryClient = useQueryClient();
-  const [createError, setCreateError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
 
-  const createMutate = useMutation({
-    // Wrap so the mutation context (2nd arg) is not forwarded to axios as config
-    mutationFn: (userData) => createUser(userData),
+  const saveMutation = useMutation({
+    mutationFn: ({ userId, userData }) =>
+      userId ? updateUser(userId, userData) : createUser(userData),
     onSuccess: () => {
-      setCreateError(null);
+      setSaveError(null);
       queryClient.invalidateQueries({ queryKey: ["users"] });
-      setIsDrawerOpen(false);
     },
     onError: (mutationError) => {
-      setCreateError(
+      setSaveError(
         mutationError?.response?.data?.message ||
         mutationError?.message ||
-        "Failed to create user."
+        "Failed to save user."
       );
     },
   });
+
+  const openCreateDrawer = () => {
+    setSelectedUser(null);
+    setSaveError(null);
+    setIsDrawerOpen(true);
+  };
+
+  const openEditDrawer = (userToEdit) => {
+    setSelectedUser(userToEdit);
+    setSaveError(null);
+    setIsDrawerOpen(true);
+  };
+
+  const handleDrawerOpenChange = (open) => {
+    setIsDrawerOpen(open);
+    if (!open) {
+      setSelectedUser(null);
+      setSaveError(null);
+    }
+  };
 
   // Role Protection: Only admins can view this page
   if (user && user.role !== "admin") {
@@ -114,6 +127,8 @@ const Users = () => {
 
   const users = usersResponse?.data || EMPTY_USERS;
   const totalUsers = usersResponse?.total ?? 0;
+  const userColumns = getUserColumns(openEditDrawer);
+  const isEditing = Boolean(selectedUser);
 
   return (
     <div className="space-y-6">
@@ -153,46 +168,53 @@ const Users = () => {
 
       {/* Main Content Area */}
       <div className="space-y-4">
-        {/* Top Filter & Action Toolbar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 bg-white dark:bg-neutral-900 rounded-xl shadow-[var(--shadow-border)]">
-          <UserFilters filters={filters} onFilterChange={handleFilterChange} />
-
-          {/* Right Action: Create User Drawer Trigger */}
-          <Button
-            type="button"
-            variant="brand"
-            onClick={() => setIsDrawerOpen(true)}
-            className="pl-3.5 pr-4 shrink-0"
-          >
-            <Plus aria-hidden="true" strokeWidth={2.25} className="w-4 h-4 text-white !text-white" />
-            <span className="text-white !text-white">Create users</span>
-          </Button>
-        </div>
-
-        {/* Table Data */}
+        {/* Table Data inside unified BoardUI card */}
         <div
           className={`transition-opacity duration-200 ease-[var(--ease-out)] ${isPlaceholderData ? "opacity-60" : "opacity-100"
             }`}
         >
           <DataTable
-            columns={columns}
+            ariaLabel="Users"
+            itemLabel="users"
+            columns={userColumns}
             data={users}
             isLoading={isLoading}
             manualPagination={true}
-            manualFiltering={true}
             totalCount={totalUsers}
             pagination={pagination}
             onPaginationChange={setPagination}
+            toolbar={
+              <>
+                <UserFilters filters={filters} onFilterChange={handleFilterChange} />
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="small"
+                  leadingIcon={Plus}
+                  onClick={openCreateDrawer}
+                  className="px-2.5 shrink-0"
+                >
+                  Create users
+                </Button>
+              </>
+            }
           />
         </div>
 
-        {/* Create User Drawer */}
+        {/* Create/Edit User Drawer */}
         <UserDrawer
           open={isDrawerOpen}
-          onOpenChange={setIsDrawerOpen}
-          onSubmit={createMutate.mutateAsync}
-          isSubmitting={createMutate.isPending}
-          error={createError}
+          onOpenChange={handleDrawerOpenChange}
+          initialValues={selectedUser}
+          mode={isEditing ? "edit" : "create"}
+          onSubmit={(userData) =>
+            saveMutation.mutateAsync({
+              userId: selectedUser?.id,
+              userData,
+            })
+          }
+          isSubmitting={saveMutation.isPending}
+          error={saveError}
         />
       </div>
     </div>

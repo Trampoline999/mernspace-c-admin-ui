@@ -1,69 +1,143 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva } from "class-variance-authority";
-import { cn } from "cn"
+import React from "react";
+import { cn } from "cn";
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow,filter] duration-150 ease-[var(--ease-out)] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
-  {
-    variants: {
-      variant: {
-        brand:
-          "border-[#DC4A2E] bg-gradient-to-b from-[#FF755A] to-[#F65F42] text-white !text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1.5px_1px_rgba(0,0,0,0.16),0_2px_6px_-1px_rgba(246,95,66,0.32),0_1px_2px_rgba(0,0,0,0.08)] hover:from-[#FF8168] hover:to-[#EA5437] active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.18)]",
-        default:
-          "border-neutral-950 bg-gradient-to-b from-neutral-800 to-neutral-950 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1.5px_1px_rgba(0,0,0,0.35),0_2px_6px_-1px_rgba(0,0,0,0.2),0_1px_2px_rgba(0,0,0,0.08)] hover:from-neutral-700 hover:to-neutral-900 dark:border-neutral-300 dark:from-white dark:to-neutral-200 dark:text-neutral-900 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1.5px_1px_rgba(0,0,0,0.12),0_2px_6px_-1px_rgba(0,0,0,0.25)]",
-        secondary:
-          "border-neutral-200/90 bg-gradient-to-b from-white to-neutral-100/90 text-neutral-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.06)] hover:from-white hover:to-neutral-100 hover:text-neutral-900 aria-expanded:bg-neutral-100 dark:border-neutral-700/80 dark:from-neutral-800 dark:to-neutral-900 dark:text-neutral-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),inset_0_-1px_0_rgba(0,0,0,0.3)] dark:hover:from-neutral-700 dark:hover:to-neutral-800",
-        outline:
-          "border-neutral-200/90 bg-gradient-to-b from-white to-neutral-50 text-neutral-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.05)] hover:to-neutral-100 hover:text-neutral-950 aria-expanded:bg-muted dark:border-neutral-700/80 dark:from-neutral-800/80 dark:to-neutral-900 dark:text-neutral-100 dark:hover:to-neutral-800",
-        success:
-          "border-emerald-700 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1.5px_1px_rgba(0,0,0,0.16),0_2px_6px_-1px_rgba(16,185,129,0.3),0_1px_2px_rgba(0,0,0,0.08)] hover:from-emerald-400 hover:to-emerald-600",
-        warning:
-          "border-amber-500 bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1.5px_1px_rgba(0,0,0,0.12),0_2px_6px_-1px_rgba(245,158,11,0.28)] hover:from-amber-200 hover:to-amber-400",
-        destructive:
-          "border-red-700 bg-gradient-to-b from-rose-500 to-red-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1.5px_1px_rgba(0,0,0,0.18),0_2px_6px_-1px_rgba(225,29,72,0.3),0_1px_2px_rgba(0,0,0,0.08)] hover:from-rose-400 hover:to-red-600 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
-        ghost:
-          "border-transparent hover:bg-neutral-200/60 hover:text-neutral-900 aria-expanded:bg-neutral-200/60 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
-        link: "border-transparent text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default:
-          "h-9 gap-1.5 px-3.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        xs: "h-6 gap-1 rounded-md px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 rounded-lg px-3 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-10 gap-1.5 px-4.5 rounded-lg has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
-        icon: "size-9",
-        "icon-xs":
-          "size-6 rounded-md in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-8 rounded-lg in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-10 rounded-lg",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
+/**
+ * BoardUI-style Button component.
+ * Variants: "primary" | "secondary" | "ghost" | "danger"
+ * Sizes:    "medium"  | "small"     | "xs"
+ * Supports `leadingIcon`, `trailingIcon`, and `iconOnly` props.
+ */
+const styles = {
+  base: [
+    "inline-flex items-center justify-center gap-0.5 whitespace-nowrap overflow-hidden",
+    "font-sans font-medium select-none cursor-pointer",
+    "button-press-motion",
+    "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring/50",
+    "disabled:cursor-not-allowed aria-disabled:cursor-not-allowed",
+  ].join(" "),
 
-function Button({
+  size: {
+    medium: "h-9 rounded-[10px] p-2 text-sm",
+    small: "h-8 rounded-lg px-2 py-1.5 text-sm",
+    xs: "h-6 rounded-sm px-2 text-xs font-semibold",
+  },
+
+  iconOnlySize: {
+    medium: "",
+    small: "size-8 p-0",
+    xs: "size-6 p-0",
+  },
+
+  icon: {
+    medium: "size-4 shrink-0",
+    small: "size-4 shrink-0",
+    xs: "size-3.5 shrink-0",
+  },
+
+  label: {
+    medium: "inline-flex items-center justify-center gap-1.5 px-1 shrink-0",
+    small: "inline-flex items-center justify-center gap-1 px-0.5 shrink-0",
+    xs: "inline-flex items-center justify-center gap-1 px-0.5 shrink-0",
+  },
+
+  variant: {
+    primary: [
+      "bg-button-primary border border-[#DC4A2E] text-white !text-white",
+      "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.08)]",
+      "disabled:border-neutral-300 disabled:text-neutral-400 disabled:!text-neutral-400 disabled:shadow-none",
+      "dark:disabled:border-neutral-700 dark:disabled:text-neutral-500",
+    ].join(" "),
+    danger: [
+      "bg-button-danger border border-red-700 text-white !text-white shadow-2xs",
+      "disabled:border-red-200 disabled:text-red-300 disabled:shadow-none",
+    ].join(" "),
+    secondary: [
+      "bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100",
+      "border border-neutral-200 dark:border-neutral-700 shadow-2xs",
+      "hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-600",
+      "active:bg-neutral-100 dark:active:bg-neutral-800 active:border-neutral-400",
+      "disabled:bg-neutral-50 dark:disabled:bg-neutral-900 disabled:border-neutral-200 dark:disabled:border-neutral-800 disabled:text-neutral-400 dark:disabled:text-neutral-600 disabled:shadow-none",
+    ].join(" "),
+    ghost: [
+      "bg-rose-50 dark:bg-rose-950/40 text-[#DC4A2E] dark:text-orange-300",
+      "hover:bg-rose-100 dark:hover:bg-rose-900/50 active:bg-rose-200/80",
+      "disabled:bg-rose-50/50 disabled:text-rose-300 disabled:shadow-none",
+    ].join(" "),
+  },
+};
+
+export function Button({
+  variant = "primary",
+  size = "medium",
+  iconOnly = false,
+  leadingIcon: Leading,
+  trailingIcon: Trailing,
+  children,
   className,
-  variant = "default",
-  size = "default",
-  static: isStatic = false,
+  type = "button",
+  ref,
   ...props
 }) {
   return (
-    <ButtonPrimitive
+    <button
+      ref={ref}
+      type={type}
       data-slot="button"
       className={cn(
-        buttonVariants({ variant, size }),
-        !isStatic && "active:not-aria-[haspopup]:scale-[0.96]",
+        styles.base,
+        styles.size[size],
+        styles.variant[variant],
+        iconOnly && styles.iconOnlySize[size],
         className
       )}
       {...props}
-    />
-  )
+    >
+      {Leading ? (
+        <Leading className={styles.icon[size]} strokeWidth={2.15} aria-hidden="true" />
+      ) : null}
+      {!iconOnly && children !== undefined && children !== null && (
+        <span className={styles.label[size]}>{children}</span>
+      )}
+      {!iconOnly && Trailing ? (
+        <Trailing className={styles.icon[size]} strokeWidth={2.15} aria-hidden="true" />
+      ) : null}
+    </button>
+  );
 }
 
-export { Button };
+export function ButtonLink({
+  variant = "primary",
+  size = "medium",
+  iconOnly = false,
+  leadingIcon: Leading,
+  trailingIcon: Trailing,
+  children,
+  className,
+  ref,
+  ...props
+}) {
+  return (
+    <a
+      ref={ref}
+      data-slot="button"
+      className={cn(
+        styles.base,
+        styles.size[size],
+        styles.variant[variant],
+        iconOnly && styles.iconOnlySize[size],
+        className
+      )}
+      {...props}
+    >
+      {Leading ? (
+        <Leading className={styles.icon[size]} strokeWidth={2.15} aria-hidden="true" />
+      ) : null}
+      {!iconOnly && children !== undefined && children !== null && (
+        <span className={styles.label[size]}>{children}</span>
+      )}
+      {!iconOnly && Trailing ? (
+        <Trailing className={styles.icon[size]} strokeWidth={2.15} aria-hidden="true" />
+      ) : null}
+    </a>
+  );
+}

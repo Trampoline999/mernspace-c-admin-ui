@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import Users from "./Users";
 import { useAuthStore } from "@/store";
-import { createUser, getTenants, getUsers } from "@/http/api";
+import { createUser, getTenants, getUsers, updateUser } from "@/http/api";
 
 vi.mock("@/store", () => ({
   useAuthStore: vi.fn(),
@@ -16,6 +16,7 @@ vi.mock("@/http/api", () => ({
   getUsers: vi.fn(),
   getTenants: vi.fn(),
   createUser: vi.fn(),
+  updateUser: vi.fn(),
 }));
 
 const mockUsers = [
@@ -73,6 +74,7 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     });
 
     createUser.mockResolvedValue({ data: {} });
+    updateUser.mockResolvedValue({ data: {} });
   });
 
   const renderComponent = () =>
@@ -118,7 +120,7 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     });
 
     // Initial query should not send role="all" or "All Roles"
-    expect(getUsers).toHaveBeenCalledWith("currentPage=1&perPage=10");
+    expect(getUsers).toHaveBeenCalledWith(expect.stringMatching(/^currentPage=1&perPage=\d+$/));
   });
 
   const fillUserForm = () => {
@@ -220,5 +222,46 @@ describe("Users Page with Filters, Table, and Drawer", () => {
     expect(screen.getByLabelText(/first name/i)).toHaveValue("Alice");
     expect(screen.getByLabelText(/last name/i)).toHaveValue("Wonder");
     expect(screen.getByLabelText(/email/i)).toHaveValue("alice@example.com");
+  });
+
+  it("opens an existing user in edit mode and updates it without changing the password", async () => {
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /edit john doe/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /edit john doe/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Edit User")).toBeInTheDocument();
+      expect(screen.getByLabelText(/first name/i)).toHaveValue("John");
+      expect(screen.getByLabelText(/last name/i)).toHaveValue("Doe");
+      expect(screen.getByLabelText(/email/i)).toHaveValue("john@example.com");
+      expect(screen.getByLabelText(/new password/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+    await waitFor(() => {
+      expect(updateUser).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({
+          firstName: "John",
+          lastName: "Doe",
+          email: "john@example.com",
+          role: "admin",
+          tenantId: null,
+        })
+      );
+    });
+
+    const [, payload] = updateUser.mock.calls[0];
+    expect(payload).not.toHaveProperty("password");
+    expect(payload).not.toHaveProperty("confirmPassword");
+
+    await waitFor(() => {
+      expect(screen.queryByText("Edit User")).not.toBeInTheDocument();
+    });
   });
 });

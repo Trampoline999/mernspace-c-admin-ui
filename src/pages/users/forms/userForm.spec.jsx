@@ -38,13 +38,13 @@ describe("UserForm Component", () => {
     });
   });
 
-  it("renders all form sections, fields, and action buttons", () => {
+  it("renders all fields and action buttons in a single flat form", () => {
     renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
 
-    // Section Titles
-    expect(screen.getByText("Basic info")).toBeInTheDocument();
-    expect(screen.getByText("Roles")).toBeInTheDocument();
-    expect(screen.getByText("Security info")).toBeInTheDocument();
+    // No grouped section cards
+    expect(screen.queryByText("Basic info")).not.toBeInTheDocument();
+    expect(screen.queryByText("Roles")).not.toBeInTheDocument();
+    expect(screen.queryByText("Security info")).not.toBeInTheDocument();
     expect(screen.queryByText("Profile image")).not.toBeInTheDocument();
 
     // Fields
@@ -187,6 +187,23 @@ describe("UserForm Component", () => {
 
     fireEvent.mouseDown(screen.getByText("Seaside Residency"));
     expect(restaurantInput).toHaveValue("Seaside Residency");
+  });
+
+  it("closes the restaurant dropdown when clicking outside onto another field", async () => {
+    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+
+    const restaurantInput = screen.getByLabelText(/restaurant/i);
+    fireEvent.focus(restaurantInput);
+
+    await waitFor(() => {
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    });
+
+    fireEvent.mouseDown(screen.getByLabelText(/email/i));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
   });
 });
 

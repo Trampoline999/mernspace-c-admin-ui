@@ -1,48 +1,25 @@
 import React, { useState } from "react";
-import { useTable, FlexRender } from "@tanstack/react-table";
+import {
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
+  TableColumn,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { features } from "../components/table/data-table-features";
+import { Pagination } from "@/components/ui/pagination";
+import { cn } from "cn";
 
-const getPageItems = (pageCount, currentPage) => {
-  if (pageCount <= 7) {
-    return Array.from({ length: pageCount }, (_, i) => i);
-  }
-
-  if (currentPage < 4) {
-    return [0, 1, 2, 3, 4, "ellipsis-end", pageCount - 1];
-  }
-
-  if (currentPage >= pageCount - 4) {
-    return [
-      0,
-      "ellipsis-start",
-      pageCount - 5,
-      pageCount - 4,
-      pageCount - 3,
-      pageCount - 2,
-      pageCount - 1,
-    ];
-  }
-
-  return [
-    0,
-    "ellipsis-start",
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-    "ellipsis-end",
-    pageCount - 1,
-  ];
-};
-
+/**
+ * Reusable DataTable built on BoardUI primitives (`Table`, `Pagination`)
+ * and TanStack Table v8 (`useReactTable`).
+ */
 export function DataTable({
   columns = [],
   data = [],
@@ -50,184 +27,129 @@ export function DataTable({
   emptyMessage = "No results.",
   initialPageSize = 10,
   manualPagination = false,
-  manualFiltering = false,
   totalCount,
   pagination: controlledPagination,
   onPaginationChange,
+  size = "md",
+  toolbar,
+  ariaLabel = "Data table",
+  itemLabel = "users",
 }) {
   const [internalPagination, setInternalPagination] = useState({
     pageIndex: 0,
     pageSize: initialPageSize,
   });
 
-  const isControlledPagination =
+  const isControlled =
     controlledPagination !== undefined && onPaginationChange !== undefined;
 
-  const pagination = isControlledPagination
-    ? controlledPagination
-    : internalPagination;
-
-  const handlePaginationChange = isControlledPagination
+  const pagination = isControlled ? controlledPagination : internalPagination;
+  const handlePaginationChange = isControlled
     ? onPaginationChange
     : setInternalPagination;
 
-  const table = useTable({
-    features,
+  const totalItems = manualPagination ? (totalCount ?? data.length) : data.length;
+  const pageCount = Math.max(
+    Math.ceil(totalItems / (pagination.pageSize || initialPageSize)),
+    1
+  );
+
+  // TanStack Table handles row models, headers, and pagination state.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const table = useReactTable({
     data,
     columns,
-    manualPagination,
-    ...(manualPagination ? { rowCount: totalCount ?? data.length } : {}),
-    state: {
-      pagination,
-    },
+    state: { pagination },
     onPaginationChange: handlePaginationChange,
-    manualFiltering
+    manualPagination,
+    ...(manualPagination ? { pageCount } : {}),
+    getCoreRowModel: getCoreRowModel(),
+    ...(!manualPagination ? { getPaginationRowModel: getPaginationRowModel() } : {}),
   });
 
-  const pageCount = Math.max(table.getPageCount?.() ?? 1, 1);
-  const currentPage = table.state?.pagination?.pageIndex ?? 0;
-  const pageSize = table.state?.pagination?.pageSize ?? initialPageSize;
-  const totalItems = manualPagination
-    ? (totalCount ?? data.length)
-    : data.length;
-
-  const startRange = totalItems === 0 ? 0 : currentPage * pageSize + 1;
-  const endRange = Math.min((currentPage + 1) * pageSize, totalItems);
-  const pageItems = getPageItems(pageCount, currentPage);
+  const headers = table.getHeaderGroups()[0]?.headers ?? [];
+  const rows = isLoading ? [] : table.getRowModel().rows;
+  const totalPages = table.getPageCount();
+  const showFooter = !isLoading && totalPages > 1;
 
   return (
-    <div className="overflow-hidden rounded-xl shadow-[var(--shadow-border)] bg-white dark:bg-neutral-900">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <FlexRender header={header} />
-                    )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <TableRow>
-              <TableCell
-                colSpan={columns.length || 1}
-                className="h-24 text-center text-neutral-500 dark:text-neutral-400"
-              >
-                Loading...
-              </TableCell>
-            </TableRow>
-          ) : table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row, idx) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-                className={
-                  idx % 2 === 1
-                    ? "bg-neutral-50/75 dark:bg-neutral-800/30"
-                    : "bg-white dark:bg-neutral-900"
-                }
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>   
-                    <FlexRender cell={cell} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell
-                colSpan={columns.length || 1}
-                className="h-24 text-center text-neutral-500 dark:text-neutral-400"
-              >
-                {emptyMessage}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-
-      {/* Pagination Footer */}
-      {!isLoading && totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-3.5 px-6 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
-          {/* Showing X to Y of Z */}
-          <div className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
-            Showing{" "}
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-              {startRange}
-            </span>{" "}
-            to{" "}
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-              {endRange}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-              {totalItems}
-            </span>{" "}
-            users
+    <section
+      aria-busy={isLoading || undefined}
+      className={cn(
+        "flex w-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xs",
+        showFooter ? "pb-2" : "pb-0",
+        toolbar ? "pt-2" : "pt-0"
+      )}
+    >
+      {/* Top Toolbar (BoardUI card header) */}
+      {toolbar && (
+        <div className="flex w-full flex-col items-start gap-2 px-6 pb-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col justify-center gap-0.5">
+            <span className="text-[13px] font-medium leading-4 text-neutral-400 dark:text-neutral-500">
+              Total Results
+            </span>
+            {isLoading ? (
+              <span className="flex h-4 items-center">
+                <span className="h-3.5 w-20 rounded bg-neutral-200/80 dark:bg-neutral-800 animate-pulse" />
+              </span>
+            ) : (
+              <span className="text-[13px] font-medium leading-4 text-neutral-900 dark:text-neutral-100 tabular-nums">
+                {totalItems.toLocaleString()} {itemLabel}
+              </span>
+            )}
           </div>
-
-          {/* Pagination Controls */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
-              aria-label="Previous page"
-            >
-              <ChevronLeftIcon aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
-            </button>
-
-            {pageItems.map((item, idx) => {
-              if (typeof item === "string") {
-                return (
-                  <span
-                    key={`dots-${idx}`}
-                    className="w-8 h-8 flex items-center justify-center text-xs text-neutral-400 select-none"
-                  >
-                    ...
-                  </span>
-                );
-              }
-
-              const isActive = currentPage === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => table.setPageIndex(item)}
-                  className={`relative w-8 h-8 rounded-lg text-sm tabular-nums flex items-center justify-center cursor-pointer select-none transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.96] after:absolute after:-inset-[3px] ${isActive
-                    ? "border border-[#DC4A2E] bg-gradient-to-b from-[#FF755A] to-[#F65F42] text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-1px_1px_rgba(0,0,0,0.16),0_1px_4px_rgba(246,95,66,0.28)]"
-                    : "border border-neutral-200/90 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#F65F42]/60 hover:text-[#F65F42]"
-                    }`}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {item + 1}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="relative w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-800 dark:to-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.04)] disabled:text-neutral-300 dark:disabled:text-neutral-600 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer hover:not-disabled:border-[#F65F42]/60 hover:not-disabled:text-[#F65F42] transition-[transform,border-color,color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] active:not-disabled:scale-[0.96] after:absolute after:-inset-[3px] select-none"
-              aria-label="Next page"
-            >
-              <ChevronRightIcon aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
-            </button>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            {toolbar}
           </div>
         </div>
       )}
-    </div>
+
+      {/* BoardUI Table */}
+      <Table aria-label={ariaLabel} size={size} selectionMode="none">
+        <TableHeader>
+          {headers.map((header, index) => (
+            <TableColumn
+              key={header.id}
+              id={header.id}
+              isRowHeader={index === 0}
+            >
+              {header.isPlaceholder
+                ? null
+                : flexRender(header.column.columnDef.header, header.getContext())}
+            </TableColumn>
+          ))}
+        </TableHeader>
+
+        <TableBody
+          renderEmptyState={() => (
+            <div className="flex h-24 items-center justify-center text-sm text-neutral-500 dark:text-neutral-400">
+              {isLoading ? "Loading..." : emptyMessage}
+            </div>
+          )}
+        >
+          {rows.map((row) => (
+            <TableRow key={row.id} id={row.id}>
+              {row.getVisibleCells().map((cell) => (
+                <TableCell key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      {/* BoardUI Pagination Footer */}
+      {showFooter && (
+        <div className="border-t border-neutral-200/80 dark:border-neutral-800 px-6 pt-2">
+          <Pagination
+            page={pagination.pageIndex + 1}
+            totalPages={totalPages}
+            onChange={(nextPage) => table.setPageIndex(nextPage - 1)}
+          />
+        </div>
+      )}
+    </section>
   );
 }
 

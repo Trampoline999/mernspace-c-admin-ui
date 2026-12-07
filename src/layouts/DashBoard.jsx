@@ -5,10 +5,11 @@ import Header from '@/shared/Header.jsx';
 
 const DashBoard = () => {
 
-  
+  const location = useLocation()
+
   const { user } = useAuthStore();
   if (user === null) {
-    return <Navigate to="/auth/login" replace={true} />;
+    return <Navigate to="/auth/login" replace={true} state={{ returnTo: location.pathname + location.search }} />;
   }
 
   return (

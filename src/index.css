@@ -45,6 +45,15 @@
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --button-transition-ms: 150ms;
+  --gradient-button-primary-default: linear-gradient(180deg, #ff755a 0%, #f65f42 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, #ff866e 0%, #ff6b4f 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, #ea5437 0%, #d44225 100%);
+  --gradient-button-primary-disabled: linear-gradient(180deg, #e5e5e5 0%, #d4d4d4 100%);
+  --gradient-button-danger-default: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  --gradient-button-danger-hover: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+  --gradient-button-danger-active: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  --gradient-button-danger-disabled: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
   --shadow-border:
     0px 0px 0px 1px oklch(0 0 0 / 0.06),
     0px 1px 2px -1px oklch(0 0 0 / 0.06),
@@ -158,5 +167,135 @@ body, html, #root, button, input, optgroup, select, textarea {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* BoardUI scoped table styles for react-aria-components Table primitives */
+.bui-table {
+  @apply w-full border-collapse text-left text-sm;
+}
+
+.bui-table th {
+  @apply h-9 px-4 first:pl-6 last:pr-6 text-left align-middle font-mono text-xs font-semibold uppercase tracking-wider whitespace-nowrap text-neutral-500 dark:text-neutral-400 bg-neutral-50/90 dark:bg-neutral-800/60 border-y border-neutral-200/80 dark:border-neutral-800 outline-none;
+}
+
+.bui-table td {
+  @apply py-2 px-4 first:pl-6 last:pr-6 align-middle text-sm text-neutral-700 dark:text-neutral-200 whitespace-nowrap outline-none;
+  transition: padding 200ms ease, font-size 200ms ease;
+}
+
+.bui-table tbody tr:not(:last-child) {
+  @apply border-b border-neutral-200/70 dark:border-neutral-800/80;
+}
+
+.bui-table tbody tr {
+  @apply bg-white dark:bg-neutral-900 transition-[background-color] duration-150 ease-[var(--ease-out)];
+}
+
+.bui-table tbody tr:hover {
+  @apply bg-neutral-50/90 dark:bg-neutral-800/50;
+}
+
+.bui-table tbody tr[data-focus-visible] {
+  @apply ring-2 ring-inset ring-ring/50;
+}
+
+.bui-table.bui-table-sm th,
+.bui-table.bui-table-sm td {
+  @apply py-1.5 text-[13px];
+}
+
+/* BoardUI button press motion and layered gradient hover/active utilities */
+@utility button-press-motion {
+  transition:
+    background-color var(--button-transition-ms) ease,
+    border-color var(--button-transition-ms) ease,
+    box-shadow var(--button-transition-ms) ease,
+    color var(--button-transition-ms) ease,
+    transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.98);
+    transition-duration: 150ms, 150ms, 150ms, 150ms, 220ms;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    transform: none;
+  }
+}
+
+@utility bg-button-primary {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--gradient-button-primary-default);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--gradient-button-primary-hover);
+    opacity: 0;
+    transition: opacity var(--button-transition-ms) ease;
+  }
+  &:hover:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 1;
+  }
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    background-image: var(--gradient-button-primary-active);
+  }
+  &:active:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 0;
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-image: var(--gradient-button-primary-disabled);
+  }
+  &:disabled::before,
+  &[aria-disabled="true"]::before {
+    display: none;
+  }
+}
+
+@utility bg-button-danger {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--gradient-button-danger-default);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--gradient-button-danger-hover);
+    opacity: 0;
+    transition: opacity var(--button-transition-ms) ease;
+  }
+  &:hover:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 1;
+  }
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    background-image: var(--gradient-button-danger-active);
+  }
+  &:active:not(:disabled):not([aria-disabled="true"])::before {
+    opacity: 0;
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-image: var(--gradient-button-danger-disabled);
+  }
+  &:disabled::before,
+  &[aria-disabled="true"]::before {
+    display: none;
   }
 }
