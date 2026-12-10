@@ -366,7 +366,7 @@ export function UserForm({
       className="space-y-6"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field
+        <TextField
           fieldComponent={Field}
           name="firstName"
           label="First name"

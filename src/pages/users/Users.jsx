@@ -15,7 +15,7 @@ import { getUserColumns } from "@/components/table/userColumns";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/shared/DataTable";
 import { useAuthStore } from "@/store";
-import { createUser, getUsers, updateUser } from "@/http/api";
+import { createUser, deleteUser, getUsers, updateUser } from "@/http/api";
 import { UserDrawer } from "./forms/userForm";
 import { UserFilters } from "./UserFilters";
 import useDebounce from "@/hooks/useDebounce.js";
@@ -100,6 +100,31 @@ const Users = () => {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteUser(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (error) => {
+      console.error(
+        "Failed to delete user:",
+        error?.response?.data?.errors?.[0]?.msg ||
+          error?.response?.data?.message || 
+          error.message
+      );
+    },
+  })
+
+
+  const handledelete = async (user) => {
+    try {
+      await deleteMutation.mutateAsync(user.id);
+      setIsDrawerOpen(false);
+    } catch (error) {
+      console.error("Failed to delete user:", error);
+    }
+  }
+
   const openCreateDrawer = () => {
     setSelectedUser(null);
     setSaveError(null);
@@ -127,7 +152,7 @@ const Users = () => {
 
   const users = usersResponse?.data || EMPTY_USERS;
   const totalUsers = usersResponse?.total ?? 0;
-  const userColumns = getUserColumns(openEditDrawer);
+  const userColumns = getUserColumns(openEditDrawer, handledelete);
   const isEditing = Boolean(selectedUser);
 
   return (

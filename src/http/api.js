@@ -21,3 +21,5 @@ export const getTenants = (paramsOrQuery) => {
 export const createUser = (userData) => api.post("/users", userData);
 export const updateUser = (userId, userData) => api.patch(`/users/${userId}`, userData);
 export const createTenant = (tenantData) => api.post("/tenants", tenantData);
+export const deleteUser = (userId) => api.delete(`/users/${userId}`);
+

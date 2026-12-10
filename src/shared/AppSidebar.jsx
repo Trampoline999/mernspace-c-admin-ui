@@ -34,17 +34,6 @@ export default function AppSidebar({ role }) {
       ),
     },
     {
-      label: "Restaurants",
-      href: "/tenants",
-      icon: (
-        <Utensils
-          aria-hidden="true"
-          strokeWidth={2.15}
-          className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
-        />
-      ),
-    },
-    {
       label: "Products",
       href: "/products",
       icon: (
@@ -93,7 +82,18 @@ export default function AppSidebar({ role }) {
             className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
           />
         ),
-      });
+      },
+        {
+          label: "Restaurants",
+          href: "/tenants",
+          icon: (
+            <Utensils
+              aria-hidden="true"
+              strokeWidth={2.15}
+              className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200"
+            />
+          ),
+        });
       return adminLinks;
     }
     return sidebar_links;

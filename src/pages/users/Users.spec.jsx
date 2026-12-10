@@ -264,4 +264,25 @@ describe("Users Page with Filters, Table, and Drawer", () => {
       expect(screen.queryByText("Edit User")).not.toBeInTheDocument();
     });
   });
+
+  it("opens and closes the delete confirmation popover when clicking the delete action", async () => {
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /delete john doe/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /delete john doe/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Delete user?")).toBeInTheDocument();
+      expect(screen.getByText("Are you sure you want to delete John Doe?")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^no$/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Delete user?")).not.toBeInTheDocument();
+    });
+  });
 });

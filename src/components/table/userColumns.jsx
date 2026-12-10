@@ -1,5 +1,5 @@
 import { Pencil } from "lucide-react";
-
+import { DeleteUserPopover } from "../common/DeleteUserPopover";
 const baseColumns = [
   {
     accessorKey: "id",
@@ -68,20 +68,24 @@ const baseColumns = [
   },
 ];
 
-export const getUserColumns = (onEdit) => [
+export const getUserColumns = (onEdit, onDelete) => [
   ...baseColumns,
   {
     id: "actions",
     header: "Actions",
     cell: ({ row }) => (
-      <button
-        type="button"
-        aria-label={`Edit ${row.original.firstName || "user"} ${row.original.lastName || ""}`.trim()}
-        onClick={() => onEdit?.(row.original)}
-        className="relative inline-flex size-9 items-center justify-center rounded-lg text-neutral-500 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.96] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 after:absolute after:-inset-0.5"
-      >
-        <Pencil aria-hidden="true" strokeWidth={2.1} className="size-4" />
-      </button>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label={`Edit ${row.original.firstName || "user"} ${row.original.lastName || ""}`.trim()}
+          onClick={() => onEdit?.(row.original)}
+          className="relative inline-flex size-8 items-center justify-center rounded-lg text-neutral-500 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.96] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 after:absolute after:-inset-0.5 cursor-pointer"
+        >
+          <Pencil aria-hidden="true" strokeWidth={2.1} className="size-4" />
+        </button>
+
+        <DeleteUserPopover user={row.original} onDelete={onDelete} />
+      </div>
     ),
   },
 ];

@@ -5,11 +5,12 @@ import { useAuthStore } from '../store.js'
 
 
 const NonAuth = () => {
+  const location = useLocation();
   const { user } = useAuthStore();
 
-  const location = useLocation()
   if (user !== null) {
-    return <Navigate to="/" replace={true} />
+    const returnTo = new URLSearchParams(location.search).get("returnTo") || "/";
+    return <Navigate to={returnTo} replace={true} />;
   }
   return (
     <div>

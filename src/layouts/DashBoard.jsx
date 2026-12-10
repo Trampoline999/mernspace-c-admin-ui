@@ -4,12 +4,11 @@ import AppSidebar from '@/shared/AppSidebar.jsx';
 import Header from '@/shared/Header.jsx';
 
 const DashBoard = () => {
-
-  const location = useLocation()
-
+  const location = useLocation();
   const { user } = useAuthStore();
   if (user === null) {
-    return <Navigate to="/auth/login" replace={true} state={{ returnTo: location.pathname + location.search }} />;
+    const target = `${location.pathname}${location.search}`;
+    return <Navigate to={`/auth/login?returnTo=${encodeURIComponent(target)}`} replace={true} />;
   }
 
   return (
