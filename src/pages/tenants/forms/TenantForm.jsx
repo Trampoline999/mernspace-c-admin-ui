@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useForm } from "@tanstack/react-form";
-import { Save, X } from "lucide-react";
+import { AlertCircle, Loader2, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,19 +11,11 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  validateTenantField,
-  validateTenantForm,
-} from "./tenantFormSchema";
+import { validateTenantField, validateTenantForm } from "./tenantFormSchema";
 
-const fieldLabelClassName =
-  "text-sm font-medium text-neutral-900 dark:text-neutral-100";
+const LABEL_CLASS = "text-sm font-medium text-neutral-900 dark:text-neutral-100";
 
 export function TenantForm({
   initialValues,
@@ -70,7 +62,7 @@ export function TenantForm({
           const hasError = field.state.meta.errors.length > 0;
           return (
             <Field data-invalid={hasError || undefined} className="gap-2">
-              <FieldLabel htmlFor={field.name} className={fieldLabelClassName}>
+              <FieldLabel htmlFor={field.name} className={LABEL_CLASS}>
                 Restaurant name
               </FieldLabel>
               <Input
@@ -78,6 +70,7 @@ export function TenantForm({
                 name={field.name}
                 placeholder="e.g. Grand Palace Hotel"
                 autoComplete="off"
+                disabled={isSubmitting}
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -100,7 +93,7 @@ export function TenantForm({
           const hasError = field.state.meta.errors.length > 0;
           return (
             <Field data-invalid={hasError || undefined} className="gap-2">
-              <FieldLabel htmlFor={field.name} className={fieldLabelClassName}>
+              <FieldLabel htmlFor={field.name} className={LABEL_CLASS}>
                 Address
               </FieldLabel>
               <Input
@@ -108,6 +101,7 @@ export function TenantForm({
                 name={field.name}
                 placeholder="Street address, city"
                 autoComplete="off"
+                disabled={isSubmitting}
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -134,10 +128,19 @@ export function TenantForm({
           type="submit"
           variant="primary"
           size="medium"
-          leadingIcon={Save}
+          leadingIcon={isSubmitting ? undefined : Save}
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
+          aria-label="Save"
         >
-          Save
+          {isSubmitting ? (
+            <>
+              <Loader2 aria-hidden="true" strokeWidth={2.25} className="size-4 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            "Save"
+          )}
         </Button>
       </div>
     </form>
@@ -148,33 +151,30 @@ export function TenantDrawer({
   open,
   onOpenChange,
   trigger,
+  onSubmit,
   onSuccess,
+  isSubmitting = false,
+  error,
+  initialValues,
+  mode = "create",
 }) {
-  const [formKey, setFormKey] = useState(0);
-
-  useEffect(() => {
-    if (open) {
-      // Intentional remount counter: resets the form each time the drawer opens
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFormKey((prev) => prev + 1);
-    }
-  }, [open]);
+  const isEdit = mode === "edit";
+  const formKey = `${mode}-${initialValues?.id ?? "new"}-${open ? "open" : "closed"}`;
+  const submitHandler = onSubmit || onSuccess;
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="right"
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       {trigger}
       <DrawerContent className="data-[swipe-axis=x]:sm:[--drawer-content-width:34rem] data-[swipe-axis=x]:md:[--drawer-content-width:36rem] max-w-[95vw] flex flex-col h-full max-h-screen bg-white dark:bg-neutral-900">
         <DrawerHeader className="flex-row items-start justify-between gap-4 px-7 py-6 border-b border-neutral-200/80 dark:border-neutral-800 text-left">
           <div className="min-w-0">
             <DrawerTitle className="text-base font-semibold tracking-tight text-balance text-neutral-950 dark:text-white">
-              Create Restaurant
+              {isEdit ? "Edit Restaurant" : "Create Restaurant"}
             </DrawerTitle>
             <DrawerDescription className="text-sm text-pretty text-neutral-500 dark:text-neutral-400 mt-1">
-              Fill in the details below to create a new restaurant.
+              {isEdit
+                ? "Update the restaurant details below."
+                : "Fill in the details below to create a new restaurant."}
             </DrawerDescription>
           </div>
           <DrawerClose
@@ -186,13 +186,33 @@ export function TenantDrawer({
         </DrawerHeader>
 
         <div className="flex-1 overflow-y-auto px-7 py-6 pb-16">
+          {error && (
+            <div
+              role="alert"
+              className="animate-field-error mb-4 p-3 rounded-[10px] bg-red-50/90 dark:bg-red-950/30 ring-1 ring-inset ring-red-200 dark:ring-red-900/50 text-red-700 dark:text-red-300 text-sm font-medium text-pretty flex items-start gap-2.5"
+            >
+              <AlertCircle
+                aria-hidden="true"
+                strokeWidth={2.15}
+                className="size-4 text-red-500 shrink-0 mt-0.5"
+              />
+              <span>{error}</span>
+            </div>
+          )}
+
           <TenantForm
             key={formKey}
+            initialValues={initialValues}
             onSubmit={async (values) => {
-              await onSuccess?.(values);
-              onOpenChange?.(false);
+              try {
+                await submitHandler?.(values);
+                onOpenChange?.(false);
+              } catch {
+                // Parent mutation surfaces error alert and keeps drawer open
+              }
             }}
             onCancel={() => onOpenChange?.(false)}
+            isSubmitting={isSubmitting}
           />
         </div>
       </DrawerContent>

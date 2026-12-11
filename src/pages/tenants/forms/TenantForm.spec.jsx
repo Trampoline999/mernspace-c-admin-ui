@@ -108,4 +108,20 @@ describe("TenantDrawer Component", () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId("tenant-form")).toBeInTheDocument();
   });
+
+  it("renders edit title and pre-fills fields in edit mode", () => {
+    render(
+      <TenantDrawer
+        open={true}
+        mode="edit"
+        initialValues={{ id: 1, name: "Grand Palace Hotel", address: "12 MG Road, Bengaluru" }}
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("Edit Restaurant")).toBeInTheDocument();
+    expect(screen.getByText("Update the restaurant details below.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/restaurant name/i)).toHaveValue("Grand Palace Hotel");
+    expect(screen.getByLabelText(/address/i)).toHaveValue("12 MG Road, Bengaluru");
+  });
 });

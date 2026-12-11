@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 
 import {
@@ -20,7 +25,6 @@ import { UserDrawer } from "./forms/userForm";
 import { UserFilters } from "./UserFilters";
 import useDebounce from "@/hooks/useDebounce.js";
 
-
 const EMPTY_USERS = [];
 const PER_PAGE = 10;
 
@@ -31,7 +35,6 @@ const Users = () => {
     pageSize: PER_PAGE,
   });
 
-
   // Drawer state for creating and editing users
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -40,9 +43,9 @@ const Users = () => {
   const perPage = pagination.pageSize;
 
   const [filters, setFilters] = useState({
-    search: '',
-    role: 'all',
-  })
+    search: "",
+    role: "all",
+  });
 
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
@@ -52,7 +55,7 @@ const Users = () => {
     }));
   };
 
-  const debounceSearch = useDebounce(filters.search, 300)
+  const debounceSearch = useDebounce(filters.search, 300);
 
   const {
     data: usersResponse,
@@ -61,7 +64,10 @@ const Users = () => {
     isError,
     error,
   } = useQuery({
-    queryKey: ["users", { currentPage, perPage, search: debounceSearch, role: filters.role }],
+    queryKey: [
+      "users",
+      { currentPage, perPage, search: debounceSearch, role: filters.role },
+    ],
     queryFn: async () => {
       const params = new URLSearchParams({
         currentPage: String(currentPage),
@@ -71,7 +77,11 @@ const Users = () => {
         params.set("search", debounceSearch.trim());
       }
       const normalizedRole = filters.role?.trim().toLowerCase();
-      if (normalizedRole && normalizedRole !== "all" && normalizedRole !== "all roles") {
+      if (
+        normalizedRole &&
+        normalizedRole !== "all" &&
+        normalizedRole !== "all roles"
+      ) {
         params.set("role", filters.role);
       }
       const response = await getUsers(params.toString());
@@ -94,8 +104,8 @@ const Users = () => {
     onError: (mutationError) => {
       setSaveError(
         mutationError?.response?.data?.message ||
-        mutationError?.message ||
-        "Failed to save user."
+          mutationError?.message ||
+          "Failed to save user.",
       );
     },
   });
@@ -109,12 +119,11 @@ const Users = () => {
       console.error(
         "Failed to delete user:",
         error?.response?.data?.errors?.[0]?.msg ||
-          error?.response?.data?.message || 
-          error.message
+          error?.response?.data?.message ||
+          error.message,
       );
     },
-  })
-
+  });
 
   const handledelete = async (user) => {
     try {
@@ -123,7 +132,7 @@ const Users = () => {
     } catch (error) {
       console.error("Failed to delete user:", error);
     }
-  }
+  };
 
   const openCreateDrawer = () => {
     setSelectedUser(null);
@@ -195,8 +204,9 @@ const Users = () => {
       <div className="space-y-4">
         {/* Table Data inside unified BoardUI card */}
         <div
-          className={`transition-opacity duration-200 ease-[var(--ease-out)] ${isPlaceholderData ? "opacity-60" : "opacity-100"
-            }`}
+          className={`transition-opacity duration-200 ease-[var(--ease-out)] ${
+            isPlaceholderData ? "opacity-60" : "opacity-100"
+          }`}
         >
           <DataTable
             ariaLabel="Users"
@@ -210,7 +220,10 @@ const Users = () => {
             onPaginationChange={setPagination}
             toolbar={
               <>
-                <UserFilters filters={filters} onFilterChange={handleFilterChange} />
+                <UserFilters
+                  filters={filters}
+                  onFilterChange={handleFilterChange}
+                />
                 <Button
                   type="button"
                   variant="primary"

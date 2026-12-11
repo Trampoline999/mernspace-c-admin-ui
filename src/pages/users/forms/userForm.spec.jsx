@@ -52,7 +52,7 @@ describe("UserForm Component", () => {
     expect(screen.getByLabelText(/last name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/select role/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/restaurant/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/restaurant/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
 
@@ -107,6 +107,31 @@ describe("UserForm Component", () => {
     });
   });
 
+  it("shows the restaurant field only when manager role is selected", async () => {
+    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+
+    expect(screen.queryByLabelText(/restaurant/i)).not.toBeInTheDocument();
+
+    const roleTrigger = screen.getByRole("combobox", { name: /select role/i });
+    fireEvent.click(roleTrigger);
+    const managerOption = await screen.findByRole("option", { name: /^manager$/i });
+    fireEvent.pointerDown(managerOption);
+    fireEvent.click(managerOption);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/restaurant/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(roleTrigger);
+    const adminOption = await screen.findByRole("option", { name: /^admin$/i });
+    fireEvent.pointerDown(adminOption);
+    fireEvent.click(adminOption);
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText(/restaurant/i)).not.toBeInTheDocument();
+    });
+  });
+
   it("submits valid form values successfully", async () => {
     const handleSubmit = vi.fn();
     renderWithClient(
@@ -115,7 +140,7 @@ describe("UserForm Component", () => {
           firstName: "John",
           lastName: "Doe",
           email: "john@example.com",
-          role: "admin",
+          role: "manager",
           tenantId: "1",
         }}
         onSubmit={handleSubmit}
@@ -137,7 +162,7 @@ describe("UserForm Component", () => {
           firstName: "John",
           lastName: "Doe",
           email: "john@example.com",
-          role: "admin",
+          role: "manager",
           tenantId: "1",
           password: "password123",
           confirmPassword: "password123",
@@ -164,7 +189,13 @@ describe("UserForm Component", () => {
   });
 
   it("searches restaurants with debounce and selects tenantId", async () => {
-    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+    renderWithClient(
+      <UserForm
+        initialValues={{ role: "manager" }}
+        onCancel={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    );
 
     const restaurantInput = screen.getByLabelText(/restaurant/i);
     fireEvent.focus(restaurantInput);
@@ -190,7 +221,13 @@ describe("UserForm Component", () => {
   });
 
   it("closes the restaurant dropdown when clicking outside onto another field", async () => {
-    renderWithClient(<UserForm onCancel={vi.fn()} onSubmit={vi.fn()} />);
+    renderWithClient(
+      <UserForm
+        initialValues={{ role: "manager" }}
+        onCancel={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    );
 
     const restaurantInput = screen.getByLabelText(/restaurant/i);
     fireEvent.focus(restaurantInput);

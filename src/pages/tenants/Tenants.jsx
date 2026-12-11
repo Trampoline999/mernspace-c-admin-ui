@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 
 import {
@@ -21,13 +26,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { columns } from "@/components/table/tenantColumn.jsx";
+import { getTenantColumns } from "@/components/table/tenantColumn.jsx";
 import { DataTable } from "@/shared/DataTable";
-import { getTenants } from "@/http/api";
+import { createTenant, deleteTenant, getTenants, updateTenant } from "@/http/api";
 import { TenantDrawer } from "./forms/TenantForm";
 
 const EMPTY_TENANTS = [];
 const PER_PAGE = 10;
+
+const getApiErrorMessage = (err, fallback) =>
+  err?.response?.data?.errors?.[0]?.msg ||
+  err?.response?.data?.message ||
+  err?.message ||
+  fallback;
 
 export const Tenants = () => {
   const queryClient = useQueryClient();
@@ -41,7 +52,9 @@ export const Tenants = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
+  const [selectedTenant, setSelectedTenant] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [saveError, setSaveError] = useState(null);
 
   const currentPage = pagination.pageIndex + 1;
   const perPage = pagination.pageSize;
@@ -65,8 +78,66 @@ export const Tenants = () => {
     placeholderData: keepPreviousData,
   });
 
+  const saveMutation = useMutation({
+    mutationFn: ({ tenantId, tenantData }) =>
+      tenantId ? updateTenant(tenantId, tenantData) : createTenant(tenantData),
+    onSuccess: () => {
+      setSaveError(null);
+      queryClient.invalidateQueries({ queryKey: ["tenants"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (mutationError) => {
+      setSaveError(getApiErrorMessage(mutationError, "Failed to save restaurant."));
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteTenant(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["tenants"] });
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (mutationError) => {
+      console.error(
+        "Failed to delete restaurant:",
+        getApiErrorMessage(mutationError, "Failed to delete restaurant.")
+      );
+    },
+  });
+
+  const openCreateDrawer = () => {
+    setSelectedTenant(null);
+    setSaveError(null);
+    setIsDrawerOpen(true);
+  };
+
+  const openEditDrawer = (tenantToEdit) => {
+    setSelectedTenant(tenantToEdit);
+    setSaveError(null);
+    setIsDrawerOpen(true);
+  };
+
+  const handleDrawerOpenChange = (open) => {
+    setIsDrawerOpen(open);
+    if (!open) {
+      setSelectedTenant(null);
+      setSaveError(null);
+    }
+  };
+
+  const handleDelete = async (tenant) => {
+    try {
+      await deleteMutation.mutateAsync(tenant.id);
+      setIsDrawerOpen(false);
+    } catch (deleteError) {
+      console.error("Failed to delete restaurant:", deleteError);
+    }
+  };
+
   const tenants = tenantsResponse?.data || EMPTY_TENANTS;
   const totalTenants = tenantsResponse?.total ?? 0;
+  const tenantColumns = getTenantColumns(openEditDrawer, handleDelete);
+  const isEditing = Boolean(selectedTenant);
 
   return (
     <div className="space-y-6">
@@ -98,9 +169,7 @@ export const Tenants = () => {
       {/* Error state */}
       {isError && (
         <div className="animate-field-error p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-medium text-pretty">
-          {error?.response?.data?.message ||
-            error?.message ||
-            "Failed to load restaurants."}
+          {getApiErrorMessage(error, "Failed to load restaurants.")}
         </div>
       )}
 
@@ -115,7 +184,7 @@ export const Tenants = () => {
           <DataTable
             ariaLabel="Restaurants"
             itemLabel="restaurants"
-            columns={columns}
+            columns={tenantColumns}
             data={tenants}
             isLoading={isLoading}
             manualPagination={true}
@@ -142,7 +211,11 @@ export const Tenants = () => {
                   </Select>
 
                   <div className="relative w-full sm:w-52 md:w-56">
-                    <Search aria-hidden="true" strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400 pointer-events-none" />
+                    <Search
+                      aria-hidden="true"
+                      strokeWidth={2}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400 pointer-events-none"
+                    />
                     <Input
                       type="text"
                       placeholder="Search..."
@@ -158,7 +231,7 @@ export const Tenants = () => {
                   variant="primary"
                   size="small"
                   leadingIcon={Plus}
-                  onClick={() => setIsDrawerOpen(true)}
+                  onClick={openCreateDrawer}
                   className="px-2.5 shrink-0"
                 >
                   Create restaurant
@@ -168,14 +241,20 @@ export const Tenants = () => {
           />
         </div>
 
-        {/* Create Restaurant Drawer */}
+        {/* Create/Edit Restaurant Drawer */}
         <TenantDrawer
           open={isDrawerOpen}
-          onOpenChange={setIsDrawerOpen}
-          onSuccess={() => {
-            queryClient.invalidateQueries({ queryKey: ["tenants"] });
-            setIsDrawerOpen(false);
-          }}
+          onOpenChange={handleDrawerOpenChange}
+          initialValues={selectedTenant}
+          mode={isEditing ? "edit" : "create"}
+          onSubmit={(tenantData) =>
+            saveMutation.mutateAsync({
+              tenantId: selectedTenant?.id,
+              tenantData,
+            })
+          }
+          isSubmitting={saveMutation.isPending}
+          error={saveError}
         />
       </div>
     </div>
